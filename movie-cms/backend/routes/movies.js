@@ -139,6 +139,7 @@ router.post("/movies", verifyToken, verifyAdmin, async (req, res) => {
       duration_min,
       director,
       country,
+      trailer_url,
       genre_ids,
     } = req.body;
 
@@ -161,6 +162,7 @@ router.post("/movies", verifyToken, verifyAdmin, async (req, res) => {
         duration_min: duration_min ? parseInt(duration_min) : null,
         director: director || null,
         country: country || null,
+        trailer_url: trailer_url ? trailer_url.trim() : null,
         movie_genres:
           validGenreIds.length > 0
             ? {
@@ -203,6 +205,7 @@ router.put("/movies/:id", verifyToken, verifyAdmin, async (req, res) => {
       duration_min,
       director,
       country,
+      trailer_url,
       genre_ids,
     } = req.body;
 
@@ -223,6 +226,7 @@ router.put("/movies/:id", verifyToken, verifyAdmin, async (req, res) => {
         duration_min: duration_min ? parseInt(duration_min) : null,
         director: director !== undefined ? director : undefined,
         country: country !== undefined ? country : undefined,
+        trailer_url: trailer_url !== undefined ? (trailer_url ? trailer_url.trim() : null) : undefined,
       },
     });
 

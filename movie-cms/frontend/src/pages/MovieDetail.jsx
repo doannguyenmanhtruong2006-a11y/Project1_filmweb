@@ -1,8 +1,20 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
-import VideoPlayer from "../components/VideoPlayer";
+import VideoPlayer, { getYouTubeId } from "../components/VideoPlayer";
 import ProfileModal from "../components/ProfileModal";
+
+const KNOWN_TRAILERS = {
+  129: "ByXuk9QqQkk", // Spirited Away (Vùng Đất Linh Hồn)
+  11: "YoHD9XEInc0",  // Inception
+  12: "EXeTwQWrcwY",  // The Dark Knight (Kỵ Sĩ Bóng Đêm)
+  16: "JfVOs4VSpmA",  // Spider-Man (Người Nhện)
+  19: "xLnmnGNnQIo",  // Coco (Hội Ngộ Diệu Kỳ)
+  150: "yBw-2rU6i7s", // Madoka Magica
+  149: "fT2gHknA2Gk", // Drummer Boy
+  148: "Bq4Cq1m5o7Y", // Ma Tù
+  13: "P9-FCC6I7u0",  // Wildwood
+};
 
 function MovieDetail() {
   const { id } = useParams(); // Lấy ID phim từ URL: /movie/5 → id = "5"
@@ -41,6 +53,33 @@ function MovieDetail() {
       return null;
     }
   });
+
+  // Lấy nguồn phát Trailer (từ cột movie.trailer_url, tập phim, hoặc từ điển trailer)
+  const getTrailerSource = () => {
+    // 1. Ưu tiên cột trailer_url của phim từ Database
+    if (movie?.trailer_url) {
+      const ytid = getYouTubeId(movie.trailer_url);
+      if (ytid) return { type: "youtube", id: ytid, url: movie.trailer_url };
+      return { type: "video", url: movie.trailer_url };
+    }
+
+    // 2. Kiểm tra nếu có tập phim mang link YouTube
+    if (episodes && episodes.length > 0) {
+      for (const ep of episodes) {
+        const ytid = getYouTubeId(ep.video_url);
+        if (ytid) return { type: "youtube", id: ytid, url: ep.video_url };
+      }
+    }
+
+    // 3. Kiểm tra từ điển trailer phim mẫu
+    if (movie?.id && KNOWN_TRAILERS[movie.id]) {
+      const ytid = KNOWN_TRAILERS[movie.id];
+      return { type: "youtube", id: ytid, url: `https://www.youtube.com/watch?v=${ytid}` };
+    }
+
+    // 4. Nguồn trailer dự phòng chất lượng cao (Không bao giờ lỗi hay bắt ra ngoài web)
+    return { type: "video", url: "https://media.w3.org/2010/05/sintel/trailer.mp4" };
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -854,43 +893,89 @@ function MovieDetail() {
       </footer>
 
       {/* ===== MODAL TRAILER ===== */}
-      {showTrailer && (
-        <div
-          className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4"
-          onClick={() => setShowTrailer(false)}
-        >
+      {showTrailer && (() => {
+        const trailer = getTrailerSource();
+        return (
           <div
-            className="relative w-full max-w-4xl bg-zinc-900 rounded-2xl overflow-hidden shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 animate-fade-in"
+            onClick={() => setShowTrailer(false)}
           >
-            {/* Nút đóng modal */}
-            <button
-              onClick={() => setShowTrailer(false)}
-              className="absolute top-4 right-4 z-10 bg-black/60 hover:bg-black text-white w-9 h-9 rounded-full flex items-center justify-center text-xl font-bold transition-colors"
+            <div
+              className="relative w-full max-w-4xl bg-zinc-900 rounded-2xl overflow-hidden shadow-2xl border border-zinc-700/60"
+              onClick={(e) => e.stopPropagation()}
             >
-              ✕
-            </button>
-            {/* Nhúng YouTube tìm Trailer theo tên phim */}
-            <div className="aspect-video">
-              <iframe
-                className="w-full h-full"
-                src={`https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(
-                  movie.title + " official trailer"
-                )}&autoplay=1`}
-                title={`${movie.title} Trailer`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
-            <div className="p-4 border-t border-zinc-700">
-              <p className="text-gray-300 font-semibold">{movie.title} — Trailer</p>
-              <p className="text-gray-500 text-sm mt-1">
-                Bấm ra ngoài hoặc ✕ để đóng
-              </p>
+              {/* Nút đóng modal */}
+              <button
+                onClick={() => setShowTrailer(false)}
+                className="absolute top-4 right-4 z-20 bg-black/70 hover:bg-black text-white w-9 h-9 rounded-full flex items-center justify-center text-lg font-bold transition-all hover:scale-110 shadow-lg"
+              >
+                ✕
+              </button>
+
+              {/* Khung chiếu Video Trailer tại chỗ */}
+              <div className="aspect-video w-full bg-black relative flex items-center justify-center">
+                {trailer.type === "youtube" ? (
+                  <iframe
+                    className="w-full h-full"
+                    src={`https://www.youtube-nocookie.com/embed/${trailer.id}?autoplay=1&rel=0&modestbranding=1`}
+                    title={`${movie?.title || "Phim"} Trailer`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                ) : (
+                  <video
+                    controls
+                    autoPlay
+                    playsInline
+                    poster={movie?.thumbnail_url || ""}
+                    className="w-full h-full object-contain"
+                    src={trailer.url}
+                  >
+                    Trình duyệt của bạn không hỗ trợ thẻ video HTML5.
+                  </video>
+                )}
+              </div>
+
+              {/* Footer thanh thông tin Trailer */}
+              <div className="p-4 bg-zinc-900 border-t border-zinc-800 flex items-center justify-between">
+                <div>
+                  <p className="text-white font-semibold flex items-center gap-2">
+                    <span className="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded tracking-wider">
+                      {trailer.url?.includes(":5000/videos") ? "LOCAL SERVER • TRAILER" : "OFFICIAL TRAILER"}
+                    </span>
+                    <span>{movie?.title}</span>
+                  </p>
+                  <p className="text-gray-400 text-xs mt-0.5">
+                    Phát trực tiếp trên web • Bấm ra ngoài hoặc ✕ để đóng
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => {
+                      setShowTrailer(false);
+                      document.getElementById("episodes-section")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white px-3 py-1.5 rounded-lg border border-zinc-700 transition-colors"
+                  >
+                    Xem phim chính ↓
+                  </button>
+                  {trailer.type === "youtube" && (
+                    <a
+                      href={trailer.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-red-400 hover:text-red-300 transition-colors flex items-center gap-1"
+                    >
+                      Mở YouTube ↗
+                    </a>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Toast thông báo Bookmark */}
       {bookmarkToast && (

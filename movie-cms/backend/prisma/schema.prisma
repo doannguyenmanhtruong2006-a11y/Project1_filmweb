@@ -57,6 +57,7 @@ model movies {
   duration_min  Int?
   director      String?   @db.VarChar(100)
   country       String?   @db.VarChar(50)
+  trailer_url   String?   @db.VarChar(500)
   is_deleted    Boolean?  @default(false)
   deleted_at    DateTime?
 }

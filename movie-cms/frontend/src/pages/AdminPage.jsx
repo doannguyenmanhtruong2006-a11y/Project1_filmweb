@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
@@ -69,6 +69,7 @@ function AdminPage() {
   const [episodeFormLoading, setEpisodeFormLoading] = useState(false);
   const [episodeError, setEpisodeError] = useState("");
   const [episodeSuccess, setEpisodeSuccess] = useState("");
+  const [uploadingVideo, setUploadingVideo] = useState(false);
 
   // Bộ lọc & Tìm kiếm
   const [searchTerm, setSearchTerm] = useState("");
@@ -933,6 +934,44 @@ function AdminPage() {
     } catch (err) {
       console.error("Lỗi khi xóa tập:", err);
       setEpisodeError(err.response?.data?.error || "Lỗi khi xóa tập phim");
+    }
+  };
+
+  // Upload video file từ máy tính lên server backend
+  const handleVideoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 2000 * 1024 * 1024) {
+      setEpisodeError("Dung lượng video không được vượt quá 2GB");
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    const formData = new FormData();
+    formData.append("video", file);
+
+    try {
+      setUploadingVideo(true);
+      setEpisodeError("");
+      const res = await axios.post("http://localhost:5000/upload/video", formData, {
+        headers: {
+          Authorization: token,
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      setEpisodeFormData((prev) => ({
+        ...prev,
+        video_url: res.data.url,
+      }));
+      setEpisodeSuccess(`🎉 Đã tải lên file "${file.name}" thành công! Bấm "Lưu tập phim" để hoàn tất.`);
+    } catch (err) {
+      console.error("Lỗi upload video:", err);
+      setEpisodeError(err.response?.data?.error || "Không thể tải lên file video");
+    } finally {
+      setUploadingVideo(false);
+      if (e.target) e.target.value = "";
     }
   };
 
@@ -4206,13 +4245,42 @@ function AdminPage() {
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
-                    Link Video Stream URL (.mp4 / .m3u8) *
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[11px] font-semibold text-zinc-400">
+                      Link Video Stream URL (.mp4 / .m3u8 / YouTube) *
+                    </label>
+                    <label
+                      htmlFor="admin-video-file-upload"
+                      className={`cursor-pointer inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-lg border transition-all ${
+                        uploadingVideo
+                          ? "bg-amber-500/20 text-amber-300 border-amber-500/30 cursor-not-allowed"
+                          : "bg-red-600/20 hover:bg-red-600/40 text-red-300 hover:text-red-200 border-red-500/30"
+                      }`}
+                    >
+                      {uploadingVideo ? (
+                        <>
+                          <div className="w-3 h-3 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+                          <span>Đang tải lên...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>📁 Tải video từ máy</span>
+                        </>
+                      )}
+                    </label>
+                    <input
+                      id="admin-video-file-upload"
+                      type="file"
+                      accept="video/*,.mp4,.mkv,.webm,.mov"
+                      disabled={uploadingVideo}
+                      onChange={handleVideoUpload}
+                      className="hidden"
+                    />
+                  </div>
                   <input
                     type="url"
                     required
-                    placeholder="https://domain.com/video.mp4 hoặc stream.m3u8"
+                    placeholder="Dán link YouTube / MP4 trực tiếp hoặc tải từ máy tính"
                     value={episodeFormData.video_url}
                     onChange={(e) =>
                       setEpisodeFormData({ ...episodeFormData, video_url: e.target.value })
@@ -4225,6 +4293,18 @@ function AdminPage() {
               {/* Preset mẫu 1-click */}
               <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
                 <span className="text-zinc-500">Mẫu stream test nhanh:</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setEpisodeFormData((prev) => ({
+                      ...prev,
+                      video_url: "https://www.youtube.com/watch?v=ByXuk9QqQkk",
+                    }))
+                  }
+                  className="bg-red-900/40 hover:bg-red-900/60 text-red-300 px-2 py-0.5 rounded-lg border border-red-500/30 transition-colors"
+                >
+                  YouTube Full HD
+                </button>
                 <button
                   type="button"
                   onClick={() =>

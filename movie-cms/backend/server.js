@@ -1,11 +1,22 @@
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
+const fs = require("fs");
 
 const app = express();
 
 // Cấu hình Middleware cơ bản
 app.use(cors());
 app.use(express.json()); // Cho phép server đọc dữ liệu JSON
+
+// Cấu hình Static Directory cho Video và File tải lên
+const videosDir = path.join(__dirname, "public/videos");
+const uploadsDir = path.join(__dirname, "public/uploads");
+if (!fs.existsSync(videosDir)) fs.mkdirSync(videosDir, { recursive: true });
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+
+app.use("/videos", express.static(videosDir));
+app.use("/uploads", express.static(uploadsDir));
 
 // Gọi hệ thống Router
 const authRoutes = require("./routes/auth");
@@ -16,6 +27,7 @@ const bookmarkRoutes = require("./routes/bookmarks");
 const userRoutes = require("./routes/users");
 const dashboardRoutes = require("./routes/dashboard");
 const reviewRoutes = require("./routes/reviews");
+const uploadRoutes = require("./routes/upload");
 
 // Cắm đường ống Router vào app
 app.use("/", authRoutes);
@@ -26,6 +38,7 @@ app.use("/", bookmarkRoutes);
 app.use("/", userRoutes);
 app.use("/", dashboardRoutes);
 app.use("/", reviewRoutes);
+app.use("/", uploadRoutes);
 // API kiểm tra server
 app.get("/", (req, res) => {
   res.send("Backend Server Web Phim đang chạy!");

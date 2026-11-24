@@ -12,6 +12,13 @@ export function getYouTubeId(url) {
   return match && match[2].length === 11 ? match[2] : null;
 }
 
+const QUALITY_OPTIONS = [
+  { label: "1080p", desc: "Full HD (1920x1080)" },
+  { label: "720p", desc: "HD (1280x720)" },
+  { label: "480p", desc: "SD (854x480)" },
+  { label: "Auto", desc: "Tự động theo mạng" },
+];
+
 /**
  * Modern VideoPlayer Component built on video.js & YouTube Embed
  * Supports YouTube official links, MP4, WebM, HLS (.m3u8), and local backend video streams.
@@ -39,6 +46,58 @@ export function VideoPlayer({
   const [isPlaying, setIsPlaying] = useState(false);
   const [loadError, setLoadError] = useState(null);
   const [resumePrompt, setResumePrompt] = useState(null);
+
+  // Quản lý chất lượng Video (Quality Selector: 1080p, 720p, 480p, Auto)
+  const [selectedQuality, setSelectedQuality] = useState("1080p");
+  const [showQualityMenu, setShowQualityMenu] = useState(false);
+  const [qualityToast, setQualityToast] = useState(null);
+  const qualityMenuRef = useRef(null);
+
+  // Đóng menu khi click ra ngoài
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (qualityMenuRef.current && !qualityMenuRef.current.contains(e.target)) {
+        setShowQualityMenu(false);
+      }
+    };
+    if (showQualityMenu) {
+      document.addEventListener("mousedown", handleClickOutside);
+      return () => document.removeEventListener("mousedown", handleClickOutside);
+    }
+  }, [showQualityMenu]);
+
+  // Xử lý chuyển đổi chất lượng
+  const handleSelectQuality = (opt) => {
+    setSelectedQuality(opt.label);
+    setShowQualityMenu(false);
+
+    // Hỗ trợ chuyển bitrate thích ứng cho HLS Stream nếu có
+    const player = playerRef.current;
+    if (player && !player.isDisposed()) {
+      try {
+        const qualityLevels = player.qualityLevels ? player.qualityLevels() : null;
+        if (qualityLevels && qualityLevels.length > 0) {
+          for (let i = 0; i < qualityLevels.length; i++) {
+            const level = qualityLevels[i];
+            if (opt.label === "Auto") {
+              level.enabled = true;
+            } else if (opt.label === "1080p") {
+              level.enabled = level.height >= 1080;
+            } else if (opt.label === "720p") {
+              level.enabled = level.height <= 720 && level.height >= 700;
+            } else if (opt.label === "480p") {
+              level.enabled = level.height <= 480;
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Quality level switch:", err);
+      }
+    }
+
+    setQualityToast(`Chất lượng: ${opt.label} • ${opt.desc}`);
+    setTimeout(() => setQualityToast(null), 3000);
+  };
 
   const youtubeId = getYouTubeId(src);
 
@@ -345,12 +404,15 @@ export function VideoPlayer({
       {/* Top Header Overlay inside Player */}
       <div className="absolute top-0 left-0 right-0 z-20 p-4 bg-gradient-to-b from-black/80 via-black/40 to-transparent flex items-center justify-between opacity-90 transition-opacity hover:opacity-100 pointer-events-auto">
         <div className="flex items-center gap-3">
-          <span className="bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded shadow-md tracking-wider">
-            {src && src.includes(".m3u8")
-              ? "HLS STREAM"
-              : src && src.includes(":5000/videos")
-              ? "LOCAL STREAM"
-              : "FULL HD"}
+          <span className="bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded shadow-md tracking-wider flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+            <span>
+              {src && src.includes(".m3u8")
+                ? `HLS • ${selectedQuality}`
+                : src && src.includes(":5000/videos")
+                ? `LOCAL • ${selectedQuality}`
+                : selectedQuality}
+            </span>
           </span>
           <span className="text-sm font-semibold text-gray-200 drop-shadow">
             {title} {episodeNumber ? `• Tập ${episodeNumber}` : ""}
@@ -376,6 +438,53 @@ export function VideoPlayer({
           >
             10s ↻
           </button>
+
+          {/* Menu chọn chất lượng Video (Quality Selector) */}
+          <div className="relative" ref={qualityMenuRef}>
+            <button
+              type="button"
+              onClick={() => setShowQualityMenu((prev) => !prev)}
+              title="Cài đặt chất lượng video"
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 border transition-all hover:scale-105 ${
+                showQualityMenu
+                  ? "bg-red-600 text-white border-red-500 shadow-lg shadow-red-600/30"
+                  : "bg-black/60 hover:bg-black/80 text-white/90 border-white/10"
+              }`}
+            >
+              <span>⚙️</span>
+              <span>{selectedQuality}</span>
+            </button>
+
+            {showQualityMenu && (
+              <div
+                className="absolute right-0 top-full mt-2 w-48 bg-zinc-900/95 backdrop-blur-md border border-zinc-700/80 rounded-xl shadow-2xl p-1.5 z-50 animate-fade-in"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider px-2.5 py-1 border-b border-zinc-800 mb-1 flex items-center justify-between">
+                  <span>Chất lượng video</span>
+                  <span className="text-[9px] bg-red-600/20 text-red-400 px-1.5 py-0.5 rounded font-mono font-bold">HD</span>
+                </div>
+                {QUALITY_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() => handleSelectQuality(opt)}
+                    className={`w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between transition-colors ${
+                      selectedQuality === opt.label
+                        ? "bg-red-600/20 text-red-400 font-bold"
+                        : "text-zinc-300 hover:bg-zinc-800 hover:text-white"
+                    }`}
+                  >
+                    <div className="flex flex-col">
+                      <span className="font-semibold">{opt.label}</span>
+                      <span className="text-[10px] text-zinc-500">{opt.desc}</span>
+                    </div>
+                    {selectedQuality === opt.label && <span className="text-red-400 text-xs font-bold">✓</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Nút Tập tiếp theo */}
           {hasNextEpisode && onNextEpisode && (
@@ -415,6 +524,14 @@ export function VideoPlayer({
         <div className="absolute top-16 left-6 z-30 bg-black/80 backdrop-blur-md border border-amber-500/40 text-amber-300 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl flex items-center gap-2 animate-fade-in pointer-events-none">
           <span>⏱️</span>
           <span>{resumePrompt}</span>
+        </div>
+      )}
+
+      {/* Toast thông báo chất lượng video */}
+      {qualityToast && (
+        <div className="absolute top-16 right-6 z-30 bg-black/85 backdrop-blur-md border border-red-500/40 text-red-300 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl flex items-center gap-2 animate-fade-in pointer-events-none">
+          <span>⚙️</span>
+          <span>{qualityToast}</span>
         </div>
       )}
 

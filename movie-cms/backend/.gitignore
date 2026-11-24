@@ -2,3 +2,9 @@ node_modules/
 .env
 /generated/prisma
 *.mp4
+*.mkv
+*.webm
+*.avi
+*.mov
+public/videos/*
+!public/videos/.gitkeep

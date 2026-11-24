@@ -180,8 +180,16 @@ function AdminPage() {
       setFormLoading(false);
     } catch (err) {
       setFormLoading(false);
-      const errMsg =
+      let errMsg =
         err.response?.data?.error || "Có lỗi xảy ra khi lưu phim. Vui lòng kiểm tra lại!";
+      if (
+        err.response?.status === 401 ||
+        errMsg.includes("Thẻ") ||
+        errMsg.includes("Phiên đăng nhập")
+      ) {
+        errMsg =
+          "⚠️ Phiên đăng nhập Admin đã hết hạn. Vui lòng Đăng xuất ở góc phải và Đăng nhập lại (admin@filmweb.com / admin123) để tiếp tục!";
+      }
       setModalError(errMsg);
     }
   };

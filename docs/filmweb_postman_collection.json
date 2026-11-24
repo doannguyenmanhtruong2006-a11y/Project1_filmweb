@@ -1,0 +1,488 @@
+{
+	"info": {
+		"_postman_id": "filmweb-api-collection-hust-it3150",
+		"name": "FILMWEB API Collection (HUST IT3150)",
+		"description": "Bộ sưu tập kiểm thử API cho Đồ án 1 IT3150 Web xem phim FILMWEB.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:5000",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Authentication & Profile",
+			"item": [
+				{
+					"name": "Đăng ký tài khoản mới",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"Sinh Vien HUST\",\n  \"email\": \"sinhvien@gmail.com\",\n  \"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["register"]
+						}
+					}
+				},
+				{
+					"name": "Đăng nhập (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.collectionVariables.set('token', jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"truong@gmail.com\",\n  \"password\": \"123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["login"]
+						}
+					}
+				},
+				{
+					"name": "Lấy thông tin cá nhân (GET /users/me)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/me",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", "me"]
+						}
+					}
+				},
+				{
+					"name": "Cập nhật hồ sơ (PUT /users/profile)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"Trường Admin\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/profile",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", "profile"]
+						}
+					}
+				},
+				{
+					"name": "Đổi mật khẩu (PUT /users/change-password)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"oldPassword\": \"123\",\n  \"newPassword\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/change-password",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", "change-password"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Movies Management",
+			"item": [
+				{
+					"name": "Lấy toàn bộ phim hoạt động (GET /movies)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/movies",
+							"host": ["{{baseUrl}}"],
+							"path": ["movies"]
+						}
+					}
+				},
+				{
+					"name": "Xem chi tiết phim (GET /movies/:id)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/movies/11",
+							"host": ["{{baseUrl}}"],
+							"path": ["movies", "11"]
+						}
+					}
+				},
+				{
+					"name": "Tăng lượt xem (POST /movies/:id/view)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/movies/11/view",
+							"host": ["{{baseUrl}}"],
+							"path": ["movies", "11", "view"]
+						}
+					}
+				},
+				{
+					"name": "Thêm phim mới (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Dune: Hành Tinh Cát 2\",\n  \"description\": \"Phần tiếp theo siêu phẩm khoa học viễn tưởng của Denis Villeneuve.\",\n  \"release_year\": 2024,\n  \"thumbnail_url\": \"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg\",\n  \"imdb_score\": 8.6,\n  \"age_rating\": \"C16\",\n  \"duration_min\": 166,\n  \"director\": \"Denis Villeneuve\",\n  \"country\": \"Mỹ\",\n  \"genre_ids\": [1, 5]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/movies",
+							"host": ["{{baseUrl}}"],
+							"path": ["movies"]
+						}
+					}
+				},
+				{
+					"name": "Chuyển phim vào thùng rác (DELETE /movies/:id)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/11",
+							"host": ["{{baseUrl}}"],
+							"path": ["movies", "11"]
+						}
+					}
+				},
+				{
+					"name": "Xem phim trong thùng rác (GET /movies/trash)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/trash",
+							"host": ["{{baseUrl}}"],
+							"path": ["movies", "trash"]
+						}
+					}
+				},
+				{
+					"name": "Khôi phục phim từ thùng rác (PUT /movies/:id/restore)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/11/restore",
+							"host": ["{{baseUrl}}"],
+							"path": ["movies", "11", "restore"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Genres Management",
+			"item": [
+				{
+					"name": "Lấy danh sách thể loại (GET /genres)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/genres",
+							"host": ["{{baseUrl}}"],
+							"path": ["genres"]
+						}
+					}
+				},
+				{
+					"name": "Thêm thể loại mới (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Tài Liệu Khám Phá\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/genres",
+							"host": ["{{baseUrl}}"],
+							"path": ["genres"]
+						}
+					}
+				},
+				{
+					"name": "Xem thể loại trong thùng rác",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/genres/trash",
+							"host": ["{{baseUrl}}"],
+							"path": ["genres", "trash"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Episodes Management",
+			"item": [
+				{
+					"name": "Lấy danh sách tập theo phim (GET /movies/:id/episodes)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/movies/11/episodes",
+							"host": ["{{baseUrl}}"],
+							"path": ["movies", "11", "episodes"]
+						}
+					}
+				},
+				{
+					"name": "Thêm tập phim mới (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"movie_id\": 11,\n  \"episode_number\": 3,\n  \"video_url\": \"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/episodes",
+							"host": ["{{baseUrl}}"],
+							"path": ["episodes"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Bookmarks",
+			"item": [
+				{
+					"name": "Lưu / Bỏ lưu phim (Toggle Bookmark)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bookmarks/toggle/11",
+							"host": ["{{baseUrl}}"],
+							"path": ["bookmarks", "toggle", "11"]
+						}
+					}
+				},
+				{
+					"name": "Kiểm tra trạng thái đã lưu",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bookmarks/check/11",
+							"host": ["{{baseUrl}}"],
+							"path": ["bookmarks", "check", "11"]
+						}
+					}
+				},
+				{
+					"name": "Lấy danh sách phim yêu thích của tôi",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bookmarks",
+							"host": ["{{baseUrl}}"],
+							"path": ["bookmarks"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Reviews & Ratings",
+			"item": [
+				{
+					"name": "Lấy danh sách đánh giá của phim",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/movies/11/reviews",
+							"host": ["{{baseUrl}}"],
+							"path": ["movies", "11", "reviews"]
+						}
+					}
+				},
+				{
+					"name": "Gửi nhận xét & đánh giá sao",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"rating\": 5,\n  \"comment\": \"Bộ phim đỉnh cao của điện ảnh thế giới!\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/movies/11/reviews",
+							"host": ["{{baseUrl}}"],
+							"path": ["movies", "11", "reviews"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "7. Admin Dashboard Stats",
+			"item": [
+				{
+					"name": "Thống kê tổng quan Bảng điều khiển (GET /admin/dashboard-stats)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/dashboard-stats",
+							"host": ["{{baseUrl}}"],
+							"path": ["admin", "dashboard-stats"]
+						}
+					}
+				}
+			]
+		}
+	]
+}

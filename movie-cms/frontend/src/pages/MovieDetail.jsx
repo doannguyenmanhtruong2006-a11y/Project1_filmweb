@@ -23,6 +23,15 @@ function MovieDetail() {
   const [bookmarkLoading, setBookmarkLoading] = useState(false);
   const [bookmarkToast, setBookmarkToast] = useState("");
 
+  // Quản lý Bình luận & Đánh giá (Reviews & Ratings)
+  const [reviewsList, setReviewsList] = useState([]);
+  const [avgRating, setAvgRating] = useState(0);
+  const [totalReviews, setTotalReviews] = useState(0);
+  const [userRating, setUserRating] = useState(5);
+  const [userComment, setUserComment] = useState("");
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewToast, setReviewToast] = useState("");
+
   // Trạng thái người dùng đã đăng nhập (lấy từ localStorage)
   const [currentUser, setCurrentUser] = useState(() => {
     try {
@@ -40,11 +49,24 @@ function MovieDetail() {
     setIsBookmarked(false);
   };
 
+  // Lấy danh sách bình luận & đánh giá từ API
+  const fetchReviews = () => {
+    axios
+      .get(`http://localhost:5000/movies/${id}/reviews`)
+      .then((res) => {
+        setReviewsList(res.data.reviews || []);
+        setAvgRating(res.data.average_rating || 0);
+        setTotalReviews(res.data.total_reviews || 0);
+      })
+      .catch((err) => console.warn("Lỗi tải đánh giá:", err));
+  };
+
   // Gọi API: chi tiết phim + danh sách tập + kiểm tra bookmark
   useEffect(() => {
     setLoading(true);
     setError(null);
     window.scrollTo(0, 0); // Cuộn về đầu trang
+    fetchReviews();
 
     // Kiểm tra lịch sử xem trong localStorage cho phim này
     let savedProgress = null;
@@ -145,6 +167,64 @@ function MovieDetail() {
       }
     } catch (err) {
       console.warn("Lỗi khi cập nhật lượt xem:", err);
+    }
+  };
+
+  // Xử lý Gửi bình luận & đánh giá sao
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    const token = localStorage.getItem("token");
+    if (!token || !currentUser) {
+      if (
+        window.confirm(
+          "Bạn cần đăng nhập để gửi bình luận & đánh giá.\n\nBạn có muốn chuyển đến trang Đăng nhập ngay bây giờ không?"
+        )
+      ) {
+        navigate("/login");
+      }
+      return;
+    }
+
+    if (!userComment.trim()) {
+      alert("Vui lòng nhập nội dung bình luận của bạn!");
+      return;
+    }
+
+    try {
+      setReviewSubmitting(true);
+      const res = await axios.post(
+        `http://localhost:5000/movies/${id}/reviews`,
+        {
+          rating: userRating,
+          comment: userComment.trim(),
+        },
+        { headers: { Authorization: token } }
+      );
+
+      setUserComment("");
+      setReviewToast(res.data.message || "Đã gửi đánh giá thành công!");
+      setTimeout(() => setReviewToast(""), 3500);
+      fetchReviews();
+      setReviewSubmitting(false);
+    } catch (err) {
+      alert("Lỗi: " + (err.response?.data?.error || err.message));
+      setReviewSubmitting(false);
+    }
+  };
+
+  // Xử lý Xóa bình luận
+  const handleDeleteReview = async (reviewId) => {
+    if (!window.confirm("Bạn có chắc muốn xóa bình luận này không?")) return;
+    const token = localStorage.getItem("token");
+    try {
+      await axios.delete(`http://localhost:5000/reviews/${reviewId}`, {
+        headers: { Authorization: token },
+      });
+      setReviewToast("Đã xóa đánh giá thành công!");
+      setTimeout(() => setReviewToast(""), 3500);
+      fetchReviews();
+    } catch (err) {
+      alert("Lỗi khi xóa đánh giá: " + (err.response?.data?.error || err.message));
     }
   };
 
@@ -585,6 +665,184 @@ function MovieDetail() {
         </section>
       )}
 
+      {/* ===== KHU VỰC BÌNH LUẬN & ĐÁNH GIÁ (REVIEWS & RATINGS) ===== */}
+      <section className="max-w-6xl mx-auto px-6 mt-14">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6 border-l-4 border-red-600 pl-4">
+          <div>
+            <h2 className="text-2xl font-bold flex items-center gap-3">
+              <span>Đánh giá & Bình luận</span>
+              <span className="text-sm font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30 px-3 py-1 rounded-full">
+                ★ {avgRating > 0 ? avgRating : "Chưa có"} / 5 ({totalReviews} lượt đánh giá)
+              </span>
+            </h2>
+            <p className="text-gray-400 text-xs sm:text-sm mt-1">
+              Chia sẻ cảm nhận và nhận xét của bạn về bộ phim này cùng cộng đồng khán giả FILMWEB
+            </p>
+          </div>
+        </div>
+
+        {/* Khung Viết Đánh Giá Mới */}
+        <div className="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-6 mb-8 backdrop-blur-sm">
+          <h3 className="text-base font-bold text-white mb-3 flex items-center gap-2">
+            <span>✍️ Viết nhận xét của bạn</span>
+          </h3>
+
+          <form onSubmit={handleSubmitReview} className="space-y-4">
+            {/* Chọn số sao */}
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-zinc-400 font-medium">Đánh giá của bạn:</span>
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    type="button"
+                    key={star}
+                    onClick={() => setUserRating(star)}
+                    className="text-2xl transition-transform hover:scale-125 focus:outline-none"
+                    title={`${star} sao`}
+                  >
+                    <span className={star <= userRating ? "text-amber-400" : "text-zinc-600"}>
+                      ★
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <span className="text-xs font-bold text-amber-400 ml-1">
+                {userRating === 5
+                  ? "Xuất sắc (5/5)"
+                  : userRating === 4
+                  ? "Rất hay (4/5)"
+                  : userRating === 3
+                  ? "Bình thường (3/5)"
+                  : userRating === 2
+                  ? "Tạm được (2/5)"
+                  : "Dưới trung bình (1/5)"}
+              </span>
+            </div>
+
+            {/* Ô nhập bình luận */}
+            <div>
+              <textarea
+                rows={3}
+                value={userComment}
+                onChange={(e) => setUserComment(e.target.value)}
+                placeholder={
+                  currentUser
+                    ? `Bình luận dưới tên "${currentUser.username || currentUser.email}"... Bạn thấy phim này thế nào?`
+                    : "Đăng nhập để chia sẻ cảm nghĩ của bạn về bộ phim..."
+                }
+                className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 transition-colors"
+              />
+            </div>
+
+            {/* Nút gửi */}
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={reviewSubmitting}
+                className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-xl transition-all hover:scale-105 active:scale-95 shadow-lg shadow-red-600/30 flex items-center gap-2 cursor-pointer"
+              >
+                {reviewSubmitting ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Đang gửi...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>🚀 Gửi nhận xét</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {/* Danh sách các bình luận hiện có */}
+        <div className="space-y-4">
+          <h3 className="text-lg font-bold text-zinc-200">
+            Khán giả bình luận ({reviewsList.length})
+          </h3>
+
+          {reviewsList.length === 0 ? (
+            <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-2xl p-8 text-center text-zinc-400 text-sm">
+              <p className="text-2xl mb-2">💬</p>
+              <p className="font-semibold text-white">Chưa có bình luận nào cho bộ phim này</p>
+              <p className="text-xs text-zinc-500 mt-1">Hãy là người đầu tiên để lại đánh giá nhé!</p>
+            </div>
+          ) : (
+            reviewsList.map((rev) => {
+              const isAuthor = currentUser && rev.user && (currentUser.id === rev.user.id || currentUser.email === rev.user.email);
+              const isAdmin = currentUser && currentUser.role === "ADMIN";
+              const canDelete = isAuthor || isAdmin;
+
+              return (
+                <div
+                  key={rev.id}
+                  className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-5 hover:border-zinc-700 transition-colors"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    {/* Thông tin người dùng & Sao */}
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-red-600 to-amber-500 flex items-center justify-center font-bold text-white text-xs">
+                        {rev.user?.username
+                          ? rev.user.username.slice(0, 2).toUpperCase()
+                          : "U"}
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold text-white">
+                            {rev.user?.username || rev.user?.email || "Người dùng ẩn danh"}
+                          </span>
+                          {rev.user?.role === "ADMIN" && (
+                            <span className="text-[10px] bg-red-600/20 text-red-400 border border-red-500/30 px-1.5 py-0.2 rounded font-bold">
+                              ADMIN
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className="text-amber-400 text-xs">
+                            {"★".repeat(rev.rating)}
+                            {"☆".repeat(5 - rev.rating)}
+                          </span>
+                          <span className="text-zinc-500 text-[11px]">
+                            • {new Date(rev.created_at).toLocaleDateString("vi-VN", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric",
+                            })}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Nút xóa nếu là tác giả hoặc admin */}
+                    {canDelete && (
+                      <button
+                        onClick={() => handleDeleteReview(rev.id)}
+                        title="Xóa bình luận này"
+                        className="text-zinc-500 hover:text-red-400 text-xs p-1.5 rounded-lg hover:bg-zinc-800 transition-colors"
+                      >
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Nội dung nhận xét */}
+                  {rev.comment && (
+                    <p className="text-zinc-300 text-sm mt-3 pl-12 leading-relaxed">
+                      {rev.comment}
+                    </p>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </section>
+
       {/* ===== FOOTER ===== */}
       <footer className="border-t border-zinc-800 px-6 py-10 mt-16 text-gray-500 text-sm">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
@@ -639,6 +897,14 @@ function MovieDetail() {
         <div className="fixed bottom-8 right-8 z-50 bg-zinc-900 border border-zinc-700 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-fade-in border-amber-500/30">
           <span className="text-xl">{isBookmarked ? "💖" : "🗑️"}</span>
           <span className="text-sm font-semibold">{bookmarkToast}</span>
+        </div>
+      )}
+
+      {/* Toast thông báo Đánh giá */}
+      {reviewToast && (
+        <div className="fixed bottom-8 right-8 z-50 bg-zinc-900 border border-zinc-700 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-fade-in border-amber-500/30">
+          <span className="text-xl">🌟</span>
+          <span className="text-sm font-semibold">{reviewToast}</span>
         </div>
       )}
 

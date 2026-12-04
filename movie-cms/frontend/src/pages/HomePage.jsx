@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import ProfileModal from "../components/ProfileModal";
+import { API_BASE_URL } from "../config/api";
 
 // Chuẩn hóa chuỗi tiếng Việt để tìm kiếm không phân biệt dấu và hoa/thường
 const normalizeText = (str) => {
@@ -109,7 +110,7 @@ function HomePage() {
     // Lấy danh sách thể loại từ backend
     useEffect(() => {
         axios
-            .get("http://localhost:5000/genres")
+            .get(`${API_BASE_URL}/genres`)
             .then((res) => {
                 setGenres(res.data || []);
             })
@@ -128,7 +129,7 @@ function HomePage() {
         }
 
         axios
-            .get("http://localhost:5000/bookmarks", {
+            .get(`${API_BASE_URL}/bookmarks`, {
                 headers: { Authorization: token },
             })
             .then((res) => {
@@ -161,7 +162,7 @@ function HomePage() {
 
         try {
             const res = await axios.post(
-                `http://localhost:5000/bookmarks/toggle/${movieId}`,
+                `${API_BASE_URL}/bookmarks/toggle/${movieId}`,
                 {},
                 { headers: { Authorization: token } }
             );
@@ -203,7 +204,7 @@ function HomePage() {
     // Gọi API backend lấy danh sách phim khi component được mount
     useEffect(() => {
         axios
-            .get("http://localhost:5000/movies")
+            .get(`${API_BASE_URL}/movies`)
             .then((res) => {
                 // Lọc trùng lặp theo tiêu đề phim để đảm bảo an toàn
                 const uniqueMovies = Array.from(

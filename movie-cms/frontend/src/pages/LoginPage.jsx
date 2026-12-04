@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { API_BASE_URL } from "../config/api";
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -67,7 +68,7 @@ function LoginPage() {
 
       try {
         setLoading(true);
-        const res = await axios.post("http://localhost:5000/register", {
+        const res = await axios.post(`${API_BASE_URL}/register`, {
           username: formData.username,
           email: formData.email,
           password: formData.password,
@@ -88,7 +89,7 @@ function LoginPage() {
     // Xử lý Đăng Nhập
     try {
       setLoading(true);
-      const res = await axios.post("http://localhost:5000/login", {
+      const res = await axios.post(`${API_BASE_URL}/login`, {
         email: formData.email,
         password: formData.password,
       });

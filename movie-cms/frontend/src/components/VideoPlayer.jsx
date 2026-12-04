@@ -409,7 +409,7 @@ export function VideoPlayer({
             <span>
               {src && src.includes(".m3u8")
                 ? `HLS • ${selectedQuality}`
-                : src && src.includes(":5000/videos")
+                : src && src.includes("/videos/")
                 ? `LOCAL • ${selectedQuality}`
                 : selectedQuality}
             </span>

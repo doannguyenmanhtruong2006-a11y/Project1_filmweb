@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { API_BASE_URL } from "../config/api";
 
 /**
  * Modal Hồ sơ Cá nhân & Đổi mật khẩu dành cho người dùng đăng nhập
@@ -39,7 +40,7 @@ export function ProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
       const token = localStorage.getItem("token");
       if (token) {
         axios
-          .get("http://localhost:5000/users/me", {
+          .get(`${API_BASE_URL}/users/me`, {
             headers: { Authorization: token },
           })
           .then((res) => {
@@ -72,7 +73,7 @@ export function ProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
       setProfileSuccess("");
 
       const res = await axios.put(
-        "http://localhost:5000/users/profile",
+        `${API_BASE_URL}/users/profile`,
         { username: username.trim() },
         { headers: { Authorization: token } }
       );
@@ -124,7 +125,7 @@ export function ProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
       setPasswordSuccess("");
 
       const res = await axios.put(
-        "http://localhost:5000/users/change-password",
+        `${API_BASE_URL}/users/change-password`,
         { currentPassword, newPassword },
         { headers: { Authorization: token } }
       );

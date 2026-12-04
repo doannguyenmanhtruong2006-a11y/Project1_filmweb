@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import VideoPlayer, { getYouTubeId } from "../components/VideoPlayer";
 import ProfileModal from "../components/ProfileModal";
+import { API_BASE_URL } from "../config/api";
 
 const KNOWN_TRAILERS = {
   129: "ByXuk9QqQkk", // Spirited Away (Vùng Đất Linh Hồn)
@@ -91,7 +92,7 @@ function MovieDetail() {
   // Lấy danh sách bình luận & đánh giá từ API
   const fetchReviews = () => {
     axios
-      .get(`http://localhost:5000/movies/${id}/reviews`)
+      .get(`${API_BASE_URL}/movies/${id}/reviews`)
       .then((res) => {
         setReviewsList(res.data.reviews || []);
         setAvgRating(res.data.average_rating || 0);
@@ -122,15 +123,15 @@ function MovieDetail() {
     const token = localStorage.getItem("token");
     const checkBookmarkPromise = token
       ? axios
-          .get(`http://localhost:5000/bookmarks/check/${id}`, {
+          .get(`${API_BASE_URL}/bookmarks/check/${id}`, {
             headers: { Authorization: token },
           })
           .catch(() => ({ data: { is_bookmarked: false } }))
       : Promise.resolve({ data: { is_bookmarked: false } });
 
     Promise.all([
-      axios.get(`http://localhost:5000/movies/${id}`),
-      axios.get(`http://localhost:5000/movies/${id}/episodes`),
+      axios.get(`${API_BASE_URL}/movies/${id}`),
+      axios.get(`${API_BASE_URL}/movies/${id}/episodes`),
       checkBookmarkPromise,
     ])
       .then(([movieRes, episodesRes, bookmarkRes]) => {
@@ -180,7 +181,7 @@ function MovieDetail() {
     try {
       setBookmarkLoading(true);
       const res = await axios.post(
-        `http://localhost:5000/bookmarks/toggle/${id}`,
+        `${API_BASE_URL}/bookmarks/toggle/${id}`,
         {},
         { headers: { Authorization: token } }
       );
@@ -200,7 +201,7 @@ function MovieDetail() {
   // Xử lý Tăng lượt xem khi xem video
   const handleViewCount = async () => {
     try {
-      const res = await axios.post(`http://localhost:5000/movies/${id}/view`);
+      const res = await axios.post(`${API_BASE_URL}/movies/${id}/view`);
       if (res.data?.view_count !== undefined) {
         setMovie((prev) => (prev ? { ...prev, view_count: res.data.view_count } : prev));
       }
@@ -232,7 +233,7 @@ function MovieDetail() {
     try {
       setReviewSubmitting(true);
       const res = await axios.post(
-        `http://localhost:5000/movies/${id}/reviews`,
+        `${API_BASE_URL}/movies/${id}/reviews`,
         {
           rating: userRating,
           comment: userComment.trim(),
@@ -256,7 +257,7 @@ function MovieDetail() {
     if (!window.confirm("Bạn có chắc muốn xóa bình luận này không?")) return;
     const token = localStorage.getItem("token");
     try {
-      await axios.delete(`http://localhost:5000/reviews/${reviewId}`, {
+      await axios.delete(`${API_BASE_URL}/reviews/${reviewId}`, {
         headers: { Authorization: token },
       });
       setReviewToast("Đã xóa đánh giá thành công!");
@@ -941,7 +942,7 @@ function MovieDetail() {
                 <div>
                   <p className="text-white font-semibold flex items-center gap-2">
                     <span className="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded tracking-wider">
-                      {trailer.url?.includes(":5000/videos") ? "LOCAL SERVER • TRAILER" : "OFFICIAL TRAILER"}
+                      {trailer.url?.includes("/videos/") ? "LOCAL SERVER • TRAILER" : "OFFICIAL TRAILER"}
                     </span>
                     <span>{movie?.title}</span>
                   </p>

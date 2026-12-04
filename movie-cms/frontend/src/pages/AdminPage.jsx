@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { API_BASE_URL } from "../config/api";
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -161,13 +162,13 @@ function AdminPage() {
       };
 
       if (modalMode === "create") {
-        const res = await axios.post("http://localhost:5000/movies", movieFormData, config);
+        const res = await axios.post(`${API_BASE_URL}/movies`, movieFormData, config);
         setMoviesList((prev) => [res.data, ...prev]);
         setIsModalOpen(false);
         alert(`🎉 Thêm phim mới "${res.data.title}" thành công!`);
       } else {
         const res = await axios.put(
-          `http://localhost:5000/movies/${editingMovieId}`,
+          `${API_BASE_URL}/movies/${editingMovieId}`,
           movieFormData,
           config
         );
@@ -213,7 +214,7 @@ function AdminPage() {
 
       await Promise.all(
         selectedMovies.map((id) =>
-          axios.delete(`http://localhost:5000/movies/${id}`, config)
+          axios.delete(`${API_BASE_URL}/movies/${id}`, config)
         )
       );
 
@@ -271,7 +272,7 @@ function AdminPage() {
 
       if (genreModalMode === "create") {
         const res = await axios.post(
-          "http://localhost:5000/genres",
+          `${API_BASE_URL}/genres`,
           { name: genreNameInput.trim() },
           config
         );
@@ -280,7 +281,7 @@ function AdminPage() {
         alert(`🎉 Đã thêm thành công thể loại: "${res.data.name}"!`);
       } else {
         const res = await axios.put(
-          `http://localhost:5000/genres/${editingGenre.id}`,
+          `${API_BASE_URL}/genres/${editingGenre.id}`,
           { name: genreNameInput.trim() },
           config
         );
@@ -311,7 +312,7 @@ function AdminPage() {
 
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:5000/genres/${id}`, {
+      await axios.delete(`${API_BASE_URL}/genres/${id}`, {
         headers: token ? { Authorization: token } : {},
       });
 
@@ -355,13 +356,13 @@ function AdminPage() {
       const config = token ? { headers: { Authorization: token } } : {};
 
       const [moviesRes, genresRes, usersRes, trashRes, trashGenresRes, trashUsersRes, statsRes] = await Promise.all([
-        axios.get("http://localhost:5000/movies"),
-        axios.get("http://localhost:5000/genres"),
-        axios.get("http://localhost:5000/users", config).catch(() => ({ data: [] })),
-        axios.get("http://localhost:5000/movies/trash", config).catch(() => ({ data: [] })),
-        axios.get("http://localhost:5000/genres/trash", config).catch(() => ({ data: [] })),
-        axios.get("http://localhost:5000/users/trash", config).catch(() => ({ data: [] })),
-        axios.get("http://localhost:5000/admin/dashboard-stats", config).catch(() => ({ data: null })),
+        axios.get(`${API_BASE_URL}/movies`),
+        axios.get(`${API_BASE_URL}/genres`),
+        axios.get(`${API_BASE_URL}/users`, config).catch(() => ({ data: [] })),
+        axios.get(`${API_BASE_URL}/movies/trash`, config).catch(() => ({ data: [] })),
+        axios.get(`${API_BASE_URL}/genres/trash`, config).catch(() => ({ data: [] })),
+        axios.get(`${API_BASE_URL}/users/trash`, config).catch(() => ({ data: [] })),
+        axios.get(`${API_BASE_URL}/admin/dashboard-stats`, config).catch(() => ({ data: null })),
       ]);
 
       setMoviesList(moviesRes.data);
@@ -376,7 +377,7 @@ function AdminPage() {
       setLoading(false);
     } catch (err) {
       console.error("Lỗi khi tải dữ liệu:", err);
-      setError("Không thể kết nối đến máy chủ Backend (http://localhost:5000). Vui lòng đảm bảo backend đang chạy.");
+      setError(`Không thể kết nối đến máy chủ Backend (${API_BASE_URL}). Vui lòng đảm bảo backend đang chạy.`);
       setLoading(false);
     }
   };
@@ -413,7 +414,7 @@ function AdminPage() {
 
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:5000/movies/${id}`, {
+      await axios.delete(`${API_BASE_URL}/movies/${id}`, {
         headers: token ? { Authorization: token } : {},
       });
 
@@ -449,7 +450,7 @@ function AdminPage() {
     try {
       const token = localStorage.getItem("token");
       const res = await axios.put(
-        `http://localhost:5000/movies/${id}/restore`,
+        `${API_BASE_URL}/movies/${id}/restore`,
         {},
         { headers: token ? { Authorization: token } : {} }
       );
@@ -478,7 +479,7 @@ function AdminPage() {
 
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:5000/movies/${id}/force`, {
+      await axios.delete(`${API_BASE_URL}/movies/${id}/force`, {
         headers: token ? { Authorization: token } : {},
       });
 
@@ -498,7 +499,7 @@ function AdminPage() {
       const config = token ? { headers: { Authorization: token } } : {};
       await Promise.all(
         selectedTrash.map((id) =>
-          axios.put(`http://localhost:5000/movies/${id}/restore`, {}, config)
+          axios.put(`${API_BASE_URL}/movies/${id}/restore`, {}, config)
         )
       );
       const count = selectedTrash.length;
@@ -526,7 +527,7 @@ function AdminPage() {
       const config = token ? { headers: { Authorization: token } } : {};
       await Promise.all(
         selectedTrash.map((id) =>
-          axios.delete(`http://localhost:5000/movies/${id}/force`, config)
+          axios.delete(`${API_BASE_URL}/movies/${id}/force`, config)
         )
       );
       const count = selectedTrash.length;
@@ -543,7 +544,7 @@ function AdminPage() {
     try {
       const token = localStorage.getItem("token");
       const res = await axios.put(
-        `http://localhost:5000/genres/${id}/restore`,
+        `${API_BASE_URL}/genres/${id}/restore`,
         {},
         { headers: token ? { Authorization: token } : {} }
       );
@@ -572,7 +573,7 @@ function AdminPage() {
 
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:5000/genres/${id}/force`, {
+      await axios.delete(`${API_BASE_URL}/genres/${id}/force`, {
         headers: token ? { Authorization: token } : {},
       });
 
@@ -592,7 +593,7 @@ function AdminPage() {
       const config = token ? { headers: { Authorization: token } } : {};
       await Promise.all(
         selectedTrashGenres.map((id) =>
-          axios.put(`http://localhost:5000/genres/${id}/restore`, {}, config)
+          axios.put(`${API_BASE_URL}/genres/${id}/restore`, {}, config)
         )
       );
       const count = selectedTrashGenres.length;
@@ -620,7 +621,7 @@ function AdminPage() {
       const config = token ? { headers: { Authorization: token } } : {};
       await Promise.all(
         selectedTrashGenres.map((id) =>
-          axios.delete(`http://localhost:5000/genres/${id}/force`, config)
+          axios.delete(`${API_BASE_URL}/genres/${id}/force`, config)
         )
       );
       const count = selectedTrashGenres.length;
@@ -685,7 +686,7 @@ function AdminPage() {
       const config = token ? { headers: { Authorization: token } } : {};
 
       if (userModalMode === "create") {
-        const res = await axios.post("http://localhost:5000/users", userFormData, config);
+        const res = await axios.post(`${API_BASE_URL}/users`, userFormData, config);
         setUsersList((prev) => [...prev, res.data]);
         setIsUserModalOpen(false);
         alert(`🎉 Thêm tài khoản "${res.data.email}" thành công!`);
@@ -698,7 +699,7 @@ function AdminPage() {
         if (userFormData.password && userFormData.password.trim()) {
           payload.password = userFormData.password.trim();
         }
-        const res = await axios.put(`http://localhost:5000/users/${editingUser.id}`, payload, config);
+        const res = await axios.put(`${API_BASE_URL}/users/${editingUser.id}`, payload, config);
         setUsersList((prev) => prev.map((u) => (u.id === editingUser.id ? res.data : u)));
         setIsUserModalOpen(false);
         alert(`✅ Cập nhật tài khoản "${res.data.email}" thành công!`);
@@ -725,7 +726,7 @@ function AdminPage() {
     try {
       const token = localStorage.getItem("token");
       const config = token ? { headers: { Authorization: token } } : {};
-      const res = await axios.put(`http://localhost:5000/users/${user.id}/role`, { role: newRole }, config);
+      const res = await axios.put(`${API_BASE_URL}/users/${user.id}/role`, { role: newRole }, config);
       setUsersList((prev) => prev.map((u) => (u.id === user.id ? res.data.user : u)));
       alert(`👑 ${res.data.message}`);
     } catch (err) {
@@ -751,7 +752,7 @@ function AdminPage() {
     try {
       const token = localStorage.getItem("token");
       const config = token ? { headers: { Authorization: token } } : {};
-      await axios.delete(`http://localhost:5000/users/${user.id}`, config);
+      await axios.delete(`${API_BASE_URL}/users/${user.id}`, config);
 
       setUsersList((prev) => prev.filter((u) => u.id !== user.id));
       setTrashUsersList((prev) => [
@@ -769,7 +770,7 @@ function AdminPage() {
     try {
       const token = localStorage.getItem("token");
       const config = token ? { headers: { Authorization: token } } : {};
-      const res = await axios.put(`http://localhost:5000/users/${id}/restore`, {}, config);
+      const res = await axios.put(`${API_BASE_URL}/users/${id}/restore`, {}, config);
 
       const restored = res.data.user;
       setTrashUsersList((prev) => prev.filter((u) => u.id !== id));
@@ -801,7 +802,7 @@ function AdminPage() {
     try {
       const token = localStorage.getItem("token");
       const config = token ? { headers: { Authorization: token } } : {};
-      await axios.delete(`http://localhost:5000/users/${id}/force`, config);
+      await axios.delete(`${API_BASE_URL}/users/${id}/force`, config);
 
       setTrashUsersList((prev) => prev.filter((u) => u.id !== id));
       setSelectedTrashUsers((prev) => prev.filter((item) => item !== id));
@@ -819,7 +820,7 @@ function AdminPage() {
       const config = token ? { headers: { Authorization: token } } : {};
       await Promise.all(
         selectedTrashUsers.map((id) =>
-          axios.put(`http://localhost:5000/users/${id}/restore`, {}, config)
+          axios.put(`${API_BASE_URL}/users/${id}/restore`, {}, config)
         )
       );
       const count = selectedTrashUsers.length;
@@ -847,7 +848,7 @@ function AdminPage() {
       const config = token ? { headers: { Authorization: token } } : {};
       await Promise.all(
         selectedTrashUsers.map((id) =>
-          axios.delete(`http://localhost:5000/users/${id}/force`, config)
+          axios.delete(`${API_BASE_URL}/users/${id}/force`, config)
         )
       );
       const count = selectedTrashUsers.length;
@@ -868,7 +869,7 @@ function AdminPage() {
     setIsEpisodeModalOpen(true);
 
     try {
-      const res = await axios.get(`http://localhost:5000/movies/${movie.id}/episodes`);
+      const res = await axios.get(`${API_BASE_URL}/movies/${movie.id}/episodes`);
       const eps = res.data || [];
       setMovieEpisodes(eps);
       const nextEpNum = eps.length > 0 ? Math.max(...eps.map((e) => e.episode_number || 0)) + 1 : 1;
@@ -901,7 +902,7 @@ function AdminPage() {
       setEpisodeSuccess("");
 
       const res = await axios.post(
-        "http://localhost:5000/episodes",
+        `${API_BASE_URL}/episodes`,
         {
           movie_id: currentEpisodeMovie.id,
           episode_number: parseInt(episodeFormData.episode_number),
@@ -936,7 +937,7 @@ function AdminPage() {
     if (!token) return;
 
     try {
-      await axios.delete(`http://localhost:5000/episodes/${epId}`, {
+      await axios.delete(`${API_BASE_URL}/episodes/${epId}`, {
         headers: { Authorization: token },
       });
       setMovieEpisodes((prev) => prev.filter((ep) => ep.id !== epId));
@@ -964,7 +965,7 @@ function AdminPage() {
     try {
       setUploadingVideo(true);
       setEpisodeError("");
-      const res = await axios.post("http://localhost:5000/upload/video", formData, {
+      const res = await axios.post(`${API_BASE_URL}/upload/video`, formData, {
         headers: {
           Authorization: token,
           "Content-Type": "multipart/form-data",
@@ -3822,7 +3823,7 @@ function AdminPage() {
                           fd.append("video", file);
                           try {
                             setUploadingVideo(true);
-                            const res = await axios.post("http://localhost:5000/upload/video", fd, {
+                            const res = await axios.post(`${API_BASE_URL}/upload/video`, fd, {
                               headers: { Authorization: token, "Content-Type": "multipart/form-data" },
                             });
                             setMovieFormData((prev) => ({ ...prev, trailer_url: res.data.url }));

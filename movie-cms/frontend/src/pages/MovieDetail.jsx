@@ -23,6 +23,7 @@ function MovieDetail() {
 
   const [movie, setMovie] = useState(null);
   const [episodes, setEpisodes] = useState([]);
+  const [relatedMovies, setRelatedMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showTrailer, setShowTrailer] = useState(false);
@@ -133,11 +134,30 @@ function MovieDetail() {
       axios.get(`${API_BASE_URL}/movies/${id}`),
       axios.get(`${API_BASE_URL}/movies/${id}/episodes`),
       checkBookmarkPromise,
+      axios.get(`${API_BASE_URL}/movies`).catch(() => ({ data: [] })),
     ])
-      .then(([movieRes, episodesRes, bookmarkRes]) => {
-        setMovie(movieRes.data);
+      .then(([movieRes, episodesRes, bookmarkRes, allMoviesRes]) => {
+        const currentMovie = movieRes.data;
+        setMovie(currentMovie);
         const epData = episodesRes.data || [];
         setEpisodes(epData);
+
+        // Tính danh sách phim cùng thể loại (Phim liên quan)
+        const allMovies = allMoviesRes.data || [];
+        const currentGenreIds = new Set((currentMovie.genres || []).map((g) => g.id));
+        const related = allMovies
+          .filter((m) => m.id !== currentMovie.id)
+          .map((m) => {
+            const overlap = (m.genres || []).filter((g) => currentGenreIds.has(g.id)).length;
+            return { ...m, _overlap: overlap };
+          })
+          .sort((a, b) => {
+            if (b._overlap !== a._overlap) return b._overlap - a._overlap;
+            return (b.imdb_score || 0) - (a.imdb_score || 0);
+          })
+          .slice(0, 5);
+        setRelatedMovies(related);
+        window.scrollTo({ top: 0, behavior: "smooth" });
 
         // Khôi phục tập phim & thời gian đã xem trước đó
         if (savedProgress && epData.length > 0) {
@@ -882,6 +902,65 @@ function MovieDetail() {
           )}
         </div>
       </section>
+
+      {/* ===== PHIM CÙNG THỂ LOẠI / CÓ THỂ BẠN THÍCH ===== */}
+      {relatedMovies.length > 0 && (
+        <section className="max-w-6xl mx-auto px-6 mt-14">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h3 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+                <span>🎬 Phim cùng thể loại</span>
+              </h3>
+              <p className="text-xs text-zinc-400 mt-1">
+                Gợi ý các bộ phim tương tự có thể bạn sẽ thích
+              </p>
+            </div>
+            <Link
+              to="/"
+              className="text-xs font-semibold text-red-400 hover:text-red-300 transition-colors"
+            >
+              Xem tất cả →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+            {relatedMovies.map((rel) => (
+              <Link
+                key={rel.id}
+                to={`/movie/${rel.id}`}
+                className="group relative bg-zinc-900 rounded-xl overflow-hidden shadow-lg border border-zinc-800/80 hover:border-red-500/60 transition-all hover:-translate-y-1"
+              >
+                <div className="aspect-[2/3] overflow-hidden bg-zinc-800 relative">
+                  <img
+                    src={rel.thumbnail_url || rel.poster_url || "https://via.placeholder.com/300x450?text=FILMWEB"}
+                    alt={rel.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
+                  />
+                  {rel.imdb_score && (
+                    <span className="absolute top-2 right-2 bg-black/80 backdrop-blur-sm text-yellow-400 text-[11px] font-bold px-2 py-0.5 rounded-md border border-yellow-500/30">
+                      ★ {rel.imdb_score}
+                    </span>
+                  )}
+                </div>
+                <div className="p-3">
+                  <h4 className="text-xs sm:text-sm font-bold text-white group-hover:text-red-400 truncate transition-colors">
+                    {rel.title}
+                  </h4>
+                  <div className="flex items-center justify-between text-[11px] text-zinc-400 mt-1">
+                    <span>{rel.release_year || "N/A"}</span>
+                    {rel.genres && rel.genres[0] && (
+                      <span className="truncate max-w-[90px] text-zinc-500">
+                        {rel.genres[0].name}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* ===== FOOTER ===== */}
       <footer className="border-t border-zinc-800 px-6 py-10 mt-16 text-gray-500 text-sm">

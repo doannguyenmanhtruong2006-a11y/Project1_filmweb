@@ -71,6 +71,7 @@ function AdminPage() {
   const [episodeError, setEpisodeError] = useState("");
   const [episodeSuccess, setEpisodeSuccess] = useState("");
   const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   // Bộ lọc & Tìm kiếm
   const [searchTerm, setSearchTerm] = useState("");
@@ -189,7 +190,7 @@ function AdminPage() {
         errMsg.includes("Phiên đăng nhập")
       ) {
         errMsg =
-          "⚠️ Phiên đăng nhập Admin đã hết hạn. Vui lòng Đăng xuất ở góc phải và Đăng nhập lại (admin@filmweb.com / admin123) để tiếp tục!";
+          "⚠️ Phiên đăng nhập Admin đã hết hạn. Vui lòng Đăng xuất ở góc phải và Đăng nhập lại (truong@gmail.com / 123456) để tiếp tục!";
       }
       setModalError(errMsg);
     }
@@ -3773,14 +3774,61 @@ function AdminPage() {
 
                   {/* Link Poster */}
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                      Link ảnh Poster (URL)
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-semibold text-zinc-300">
+                        Ảnh Poster (URL hoặc Tải từ máy)
+                      </label>
+                      <label
+                        htmlFor="admin-movie-poster-upload"
+                        className={`cursor-pointer inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-lg border transition-all ${
+                          uploadingImage
+                            ? "bg-amber-500/20 text-amber-300 border-amber-500/30 cursor-not-allowed"
+                            : "bg-red-600/20 hover:bg-red-600/40 text-red-300 hover:text-red-200 border-red-500/30"
+                        }`}
+                      >
+                        {uploadingImage ? (
+                          <>
+                            <div className="w-3 h-3 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+                            <span>Đang tải...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>📁 Tải ảnh từ máy</span>
+                          </>
+                        )}
+                      </label>
+                      <input
+                        id="admin-movie-poster-upload"
+                        type="file"
+                        accept="image/*,.jpg,.jpeg,.png,.webp,.gif"
+                        disabled={uploadingImage}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const token = localStorage.getItem("token");
+                          const fd = new FormData();
+                          fd.append("image", file);
+                          try {
+                            setUploadingImage(true);
+                            const res = await axios.post(`${API_BASE_URL}/upload/image`, fd, {
+                              headers: { Authorization: token, "Content-Type": "multipart/form-data" },
+                            });
+                            setMovieFormData((prev) => ({ ...prev, thumbnail_url: res.data.url }));
+                          } catch (err) {
+                            alert(err.response?.data?.error || "Lỗi tải ảnh poster lên server");
+                          } finally {
+                            setUploadingImage(false);
+                            if (e.target) e.target.value = "";
+                          }
+                        }}
+                        className="hidden"
+                      />
+                    </div>
                     <input
                       type="url"
                       value={movieFormData.thumbnail_url}
                       onChange={(e) => setMovieFormData({ ...movieFormData, thumbnail_url: e.target.value })}
-                      placeholder="https://image.tmdb.org/t/p/w500/..."
+                      placeholder="https://image.tmdb.org/t/p/w500/... hoặc tải ảnh từ máy tính"
                       className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-700/80 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500"
                     />
                   </div>

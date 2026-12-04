@@ -21,6 +21,7 @@ function HomePage() {
     const [movies, setMovies] = useState([]);
     const [genres, setGenres] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [fetchError, setFetchError] = useState(null);
     const [currentSlide, setCurrentSlide] = useState(0);
     const [currentPage, setCurrentPage] = useState(1);
 
@@ -201,8 +202,10 @@ function HomePage() {
     // Phim đang hiển thị trên banner
     const heroMovie = featuredMovies[currentSlide] || null;
 
-    // Gọi API backend lấy danh sách phim khi component được mount
-    useEffect(() => {
+    // Gọi API backend lấy danh sách phim (có thể gọi lại khi bấm Thử lại)
+    const fetchMoviesList = () => {
+        setLoading(true);
+        setFetchError(null);
         axios
             .get(`${API_BASE_URL}/movies`)
             .then((res) => {
@@ -215,8 +218,15 @@ function HomePage() {
             })
             .catch((err) => {
                 console.error("Lỗi khi lấy dữ liệu phim:", err);
+                setFetchError(
+                    `Không thể kết nối tới máy chủ Backend (${API_BASE_URL}). Vui lòng kiểm tra server đã khởi động chưa.`
+                );
                 setLoading(false);
             });
+    };
+
+    useEffect(() => {
+        fetchMoviesList();
     }, []);
 
     // Tự động đổi banner mỗi 4 giây
@@ -763,6 +773,19 @@ function HomePage() {
                                 className="bg-gray-800 rounded-lg aspect-[2/3] animate-pulse"
                             />
                         ))}
+                    </div>
+                ) : fetchError ? (
+                    <div className="text-center py-20 bg-red-950/20 rounded-2xl border border-red-500/30 px-6">
+                        <div className="text-5xl mb-3">🔌</div>
+                        <h4 className="text-lg font-bold text-red-400 mb-2">Mất kết nối máy chủ</h4>
+                        <p className="text-sm text-zinc-300 max-w-lg mx-auto mb-5">{fetchError}</p>
+                        <button
+                            type="button"
+                            onClick={fetchMoviesList}
+                            className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-5 py-2.5 rounded-lg transition-colors shadow-lg shadow-red-600/20"
+                        >
+                            ↻ Thử kết nối lại
+                        </button>
                     </div>
                 ) : filteredMovies.length === 0 ? (
                     <div className="text-center py-20 bg-zinc-900/40 rounded-2xl border border-zinc-800">

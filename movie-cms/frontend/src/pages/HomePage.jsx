@@ -1,7 +1,19 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import ProfileModal from "../components/ProfileModal";
+
+// Chuẩn hóa chuỗi tiếng Việt để tìm kiếm không phân biệt dấu và hoa/thường
+const normalizeText = (str) => {
+    if (!str) return "";
+    return String(str)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .toLowerCase()
+        .trim();
+};
 
 function HomePage() {
     const navigate = useNavigate();
@@ -16,6 +28,8 @@ function HomePage() {
 
     // Bộ lọc & Tìm kiếm đa tiêu chí
     const [searchKeyword, setSearchKeyword] = useState("");
+    const [isSearchFocused, setIsSearchFocused] = useState(false);
+    const searchContainerRef = useRef(null);
     const [selectedGenre, setSelectedGenre] = useState("all");
     const [selectedYear, setSelectedYear] = useState("all");
     const [sortBy, setSortBy] = useState("newest"); // newest | views | imdb | year_desc
@@ -53,6 +67,17 @@ function HomePage() {
 
     useEffect(() => {
         loadWatchHistory();
+    }, []);
+
+    // Đóng dropdown gợi ý tìm kiếm khi click ra ngoài
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (searchContainerRef.current && !searchContainerRef.current.contains(e.target)) {
+                setIsSearchFocused(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
     // Xóa 1 phim khỏi lịch sử xem
@@ -209,15 +234,29 @@ function HomePage() {
         new Set(movies.map((m) => m.release_year).filter(Boolean))
     ).sort((a, b) => b - a);
 
+    // Hàm kiểm tra phim có khớp từ khóa (hỗ trợ tiếng Việt không dấu: tên phim, đạo diễn, quốc gia, năm, thể loại)
+    const matchesSearch = (movie, rawKeyword) => {
+        const keyword = normalizeText(rawKeyword);
+        if (!keyword) return true;
+        const matchTitle = normalizeText(movie.title).includes(keyword);
+        const matchDirector = normalizeText(movie.director).includes(keyword);
+        const matchCountry = normalizeText(movie.country).includes(keyword);
+        const matchYear = movie.release_year ? String(movie.release_year).includes(keyword) : false;
+        const matchGenre = movie.genres?.some((g) => normalizeText(g.name).includes(keyword));
+        return matchTitle || matchDirector || matchCountry || matchYear || matchGenre;
+    };
+
+    // Gợi ý nhanh hiển thị ngay trong dropdown dưới thanh tìm kiếm
+    const quickSearchMatches = searchKeyword.trim()
+        ? movies.filter((movie) => matchesSearch(movie, searchKeyword))
+        : [];
+
     // Lọc và sắp xếp phim đa tiêu chí (Client-side)
     const filteredMovies = movies
         .filter((movie) => {
-            // Lọc theo từ khóa tìm kiếm (tên phim, đạo diễn)
-            if (searchKeyword.trim()) {
-                const keyword = searchKeyword.toLowerCase().trim();
-                const matchTitle = movie.title?.toLowerCase().includes(keyword);
-                const matchDirector = movie.director?.toLowerCase().includes(keyword);
-                if (!matchTitle && !matchDirector) return false;
+            // Lọc theo từ khóa tìm kiếm
+            if (searchKeyword.trim() && !matchesSearch(movie, searchKeyword)) {
+                return false;
             }
 
             // Lọc theo thể loại
@@ -280,6 +319,16 @@ function HomePage() {
         }
     };
 
+    // Cuộn xuống danh sách kết quả khi bấm Enter hoặc nút "Xem tất cả"
+    const handleSearchSubmit = (e) => {
+        if (e) e.preventDefault();
+        setIsSearchFocused(false);
+        const section = document.getElementById("movie-section");
+        if (section) {
+            section.scrollIntoView({ behavior: "smooth" });
+        }
+    };
+
     return (
         <div className="min-h-screen bg-[#141414] text-white">
             {/* ===== NAVBAR ===== */}
@@ -288,21 +337,130 @@ function HomePage() {
                     FILMWEB
                 </h1>
                 <div className="flex items-center gap-4">
-                    <div className="relative">
-                        <input
-                            type="text"
-                            value={searchKeyword}
-                            onChange={(e) => setSearchKeyword(e.target.value)}
-                            placeholder="Tìm kiếm phim, đạo diễn..."
-                            className="bg-black/60 border border-gray-600 rounded px-4 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-red-500 transition-colors w-64 pr-8"
-                        />
-                        {searchKeyword && (
+                    <div className="relative" ref={searchContainerRef}>
+                        <form onSubmit={handleSearchSubmit} className="relative flex items-center">
                             <button
-                                onClick={() => setSearchKeyword("")}
-                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs"
+                                type="submit"
+                                title="Tìm kiếm"
+                                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-sm transition-colors"
                             >
-                                ✕
+                                🔍
                             </button>
+                            <input
+                                type="text"
+                                value={searchKeyword}
+                                onFocus={() => setIsSearchFocused(true)}
+                                onChange={(e) => {
+                                    setSearchKeyword(e.target.value);
+                                    setIsSearchFocused(true);
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Escape") {
+                                        setIsSearchFocused(false);
+                                    }
+                                }}
+                                placeholder="Tìm tên phim, đạo diễn, thể loại..."
+                                className="bg-black/75 border border-gray-600 rounded-lg pl-9 pr-8 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-red-500 transition-colors w-64 sm:w-72 backdrop-blur-md"
+                            />
+                            {searchKeyword && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSearchKeyword("");
+                                        setIsSearchFocused(false);
+                                    }}
+                                    title="Xóa từ khóa"
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs"
+                                >
+                                    ✕
+                                </button>
+                            )}
+                        </form>
+
+                        {/* Dropdown gợi ý kết quả tức thì (Live Search Suggestions) */}
+                        {isSearchFocused && searchKeyword.trim() !== "" && (
+                            <div className="absolute left-0 right-0 sm:w-96 sm:right-0 sm:left-auto top-full mt-2 bg-zinc-900/95 backdrop-blur-xl border border-zinc-700/80 rounded-2xl shadow-2xl overflow-hidden z-[60]">
+                                <div className="px-4 py-2.5 border-b border-zinc-800 flex items-center justify-between text-xs text-zinc-400">
+                                    <span>
+                                        Kết quả cho <strong className="text-white">"{searchKeyword.trim()}"</strong>
+                                    </span>
+                                    <span className="text-red-400 font-semibold">
+                                        {quickSearchMatches.length} phim
+                                    </span>
+                                </div>
+
+                                {quickSearchMatches.length === 0 ? (
+                                    <div className="p-6 text-center">
+                                        <p className="text-sm text-zinc-300 font-medium mb-1">
+                                            Không tìm thấy phim nào khớp
+                                        </p>
+                                        <p className="text-xs text-zinc-500">
+                                            Thử nhập từ khóa ngắn hơn hoặc kiểm tra lại tên phim.
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <div className="max-h-80 overflow-y-auto divide-y divide-zinc-800/70">
+                                            {quickSearchMatches.slice(0, 6).map((movie) => (
+                                                <Link
+                                                    key={movie.id}
+                                                    to={`/movie/${movie.id}`}
+                                                    onClick={() => setIsSearchFocused(false)}
+                                                    className="flex items-center gap-3 p-3 hover:bg-zinc-800/80 transition-colors group"
+                                                >
+                                                    <img
+                                                        src={movie.thumbnail_url || movie.poster_url}
+                                                        alt={movie.title}
+                                                        className="w-11 h-16 object-cover rounded-lg bg-zinc-800 flex-shrink-0 border border-zinc-700/50"
+                                                    />
+                                                    <div className="min-w-0 flex-1">
+                                                        <h4 className="text-sm font-semibold text-white group-hover:text-red-400 truncate transition-colors">
+                                                            {movie.title}
+                                                        </h4>
+                                                        <div className="flex items-center gap-2 text-xs text-zinc-400 mt-0.5">
+                                                            {movie.release_year && <span>{movie.release_year}</span>}
+                                                            {movie.imdb_score && (
+                                                                <span className="text-yellow-400 font-semibold">
+                                                                    ★ {movie.imdb_score}
+                                                                </span>
+                                                            )}
+                                                            {movie.director && (
+                                                                <span className="truncate text-zinc-500">
+                                                                    • {movie.director}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        {movie.genres && movie.genres.length > 0 && (
+                                                            <div className="flex gap-1 mt-1 overflow-hidden">
+                                                                {movie.genres.slice(0, 2).map((g) => (
+                                                                    <span
+                                                                        key={g.id}
+                                                                        className="text-[10px] bg-zinc-800 text-zinc-300 px-1.5 py-0.5 rounded border border-zinc-700/60"
+                                                                    >
+                                                                        {g.name}
+                                                                    </span>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    <span className="text-xs text-zinc-500 group-hover:text-white pr-1">
+                                                        →
+                                                    </span>
+                                                </Link>
+                                            ))}
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={handleSearchSubmit}
+                                            className="w-full py-2.5 px-4 bg-zinc-800/90 hover:bg-red-600 text-xs font-bold text-zinc-200 hover:text-white transition-colors border-t border-zinc-700/70 flex items-center justify-center gap-1.5"
+                                        >
+                                            <span>Xem tất cả {quickSearchMatches.length} kết quả ở danh sách bên dưới</span>
+                                            <span>↓</span>
+                                        </button>
+                                    </>
+                                )}
+                            </div>
                         )}
                     </div>
 
@@ -507,7 +665,14 @@ function HomePage() {
                 {/* Header danh sách & Thống kê */}
                 <div className="flex items-center justify-between mb-4">
                     <h3 className="text-2xl font-bold flex items-center gap-2">
-                        <span>🔥 Khám phá phim</span>
+                        {searchKeyword.trim() ? (
+                            <span>
+                                🔎 Kết quả tìm kiếm cho:{" "}
+                                <span className="text-red-500">"{searchKeyword.trim()}"</span>
+                            </span>
+                        ) : (
+                            <span>🔥 Khám phá phim</span>
+                        )}
                     </h3>
                     <span className="text-sm text-gray-400">
                         Trang {currentPage} / {totalPages} ({filteredMovies.length} phim)

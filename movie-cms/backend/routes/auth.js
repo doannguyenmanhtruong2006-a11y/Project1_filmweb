@@ -5,6 +5,7 @@ const jwt = require("jsonwebtoken");
 const { PrismaClient } = require("@prisma/client");
 
 const prisma = new PrismaClient();
+const JWT_SECRET = process.env.JWT_SECRET || "CHIA_KHOA_BI_MAT";
 
 // API: Đăng ký tài khoản mới
 router.post("/register", async (req, res) => {
@@ -52,7 +53,7 @@ router.post("/login", async (req, res) => {
 
     const token = jwt.sign(
       { userId: user.id, role: user.role },
-      "CHIA_KHOA_BI_MAT",
+      JWT_SECRET,
       { expiresIn: "7d" }, // Tăng thời hạn Token lên 7 ngày để thoải mái làm đồ án / test
     );
     res.json({

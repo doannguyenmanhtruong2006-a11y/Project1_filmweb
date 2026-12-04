@@ -1,5 +1,7 @@
 const jwt = require("jsonwebtoken");
 
+const JWT_SECRET = process.env.JWT_SECRET || "CHIA_KHOA_BI_MAT";
+
 // Bác bảo vệ 1: Kiểm tra xem có thẻ Token không
 const verifyToken = (req, res, next) => {
   let token = req.header("Authorization");
@@ -13,7 +15,7 @@ const verifyToken = (req, res, next) => {
   }
 
   try {
-    const verified = jwt.verify(token, "CHIA_KHOA_BI_MAT");
+    const verified = jwt.verify(token, JWT_SECRET);
     req.user = verified;
     next();
   } catch (error) {

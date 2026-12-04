@@ -4,6 +4,7 @@ import HomePage from './pages/HomePage';
 import MovieDetail from './pages/MovieDetail';
 import AdminPage from './pages/AdminPage';
 import LoginPage from './pages/LoginPage';
+import NotFoundPage from './pages/NotFoundPage';
 import ProtectedRoute from './components/ProtectedRoute';
 
 class ErrorBoundary extends Component {
@@ -74,6 +75,9 @@ function App() {
 
           {/* Trang đăng nhập */}
           <Route path="/login" element={<LoginPage />} />
+
+          {/* Trang 404 khi nhập sai URL */}
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </BrowserRouter>
     </ErrorBoundary>

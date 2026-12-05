@@ -1,6 +1,24 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import {
+    Search,
+    X,
+    Bookmark,
+    Settings,
+    Play,
+    Info,
+    SlidersHorizontal,
+    RotateCcw,
+    WifiOff,
+    Film,
+    Eye,
+    Heart,
+    ChevronLeft,
+    ChevronRight,
+    Check,
+    Plus,
+} from "lucide-react";
 import ProfileModal from "../components/ProfileModal";
 import { API_BASE_URL } from "../config/api";
 
@@ -353,9 +371,9 @@ function HomePage() {
                             <button
                                 type="submit"
                                 title="Tìm kiếm"
-                                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-sm transition-colors"
+                                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
                             >
-                                🔍
+                                <Search className="w-4 h-4" />
                             </button>
                             <input
                                 type="text"
@@ -381,9 +399,9 @@ function HomePage() {
                                         setIsSearchFocused(false);
                                     }}
                                     title="Xóa từ khóa"
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs"
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
                                 >
-                                    ✕
+                                    <X className="w-3.5 h-3.5" />
                                 </button>
                             )}
                         </form>
@@ -480,9 +498,10 @@ function HomePage() {
                             {/* Nút Xem phim đã lưu (Bookmarks) */}
                             <button
                                 onClick={() => setShowBookmarksModal(true)}
-                                className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors"
+                                className="bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors"
                             >
-                                <span>🔖 Phim đã lưu</span>
+                                <Bookmark className="w-3.5 h-3.5 text-red-500" />
+                                <span>Phim đã lưu</span>
                                 {bookmarkedIds.size > 0 && (
                                     <span className="bg-red-600 text-white text-[10px] px-1.5 py-0.2 rounded-full font-bold">
                                         {bookmarkedIds.size}
@@ -495,7 +514,8 @@ function HomePage() {
                                     to="/admin"
                                     className="bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors"
                                 >
-                                    <span>⚙️ Quản trị</span>
+                                    <Settings className="w-3.5 h-3.5" />
+                                    <span>Quản trị</span>
                                 </Link>
                             )}
 
@@ -511,7 +531,7 @@ function HomePage() {
                                 <span className="text-xs font-semibold text-zinc-200 group-hover:text-white max-w-[110px] truncate">
                                     {currentUser.username || currentUser.email}
                                 </span>
-                                <span className="text-[10px] text-zinc-400 group-hover:text-zinc-200">⚙️</span>
+                                <Settings className="w-3 h-3 text-zinc-400 group-hover:text-zinc-200 transition-colors" />
                             </button>
 
                             <button
@@ -569,15 +589,17 @@ function HomePage() {
                     <div className="flex gap-3">
                         <Link
                             to={heroMovie ? `/movie/${heroMovie.id}` : "#"}
-                            className="flex items-center gap-2 bg-white text-black font-bold px-6 py-3 rounded hover:bg-gray-200 transition-colors"
+                            className="flex items-center gap-2 bg-white text-black font-bold px-6 py-3 rounded-lg hover:bg-zinc-200 transition-colors text-sm sm:text-base shadow-lg"
                         >
-                            ▶ Xem ngay
+                            <Play className="w-4 h-4 fill-current" />
+                            <span>Xem ngay</span>
                         </Link>
                         <Link
                             to={heroMovie ? `/movie/${heroMovie.id}` : "#"}
-                            className="flex items-center gap-2 bg-gray-600/70 text-white font-bold px-6 py-3 rounded hover:bg-gray-600 transition-colors"
+                            className="flex items-center gap-2 bg-zinc-700/70 backdrop-blur-sm text-white font-semibold px-6 py-3 rounded-lg hover:bg-zinc-600/80 transition-colors text-sm sm:text-base border border-white/10"
                         >
-                            ℹ Thông tin thêm
+                            <Info className="w-4 h-4" />
+                            <span>Thông tin thêm</span>
                         </Link>
                     </div>
 
@@ -603,8 +625,7 @@ function HomePage() {
             {watchHistory.length > 0 && (
                 <section className="px-6 pb-6 relative z-10 -mt-6">
                     <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-xl sm:text-2xl font-bold flex items-center gap-2 text-white">
-                            <span className="text-red-500">▶</span>
+                        <h3 className="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-white border-l-4 border-red-600 pl-3">
                             <span>Tiếp tục xem ({watchHistory.length})</span>
                         </h3>
                         <button
@@ -630,8 +651,8 @@ function HomePage() {
                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                     />
                                     <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 flex items-center justify-center transition-colors">
-                                        <div className="w-9 h-9 rounded-full bg-red-600/90 text-white flex items-center justify-center text-xs shadow-lg group-hover:scale-110 transition-transform">
-                                            ▶
+                                        <div className="w-9 h-9 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                                            <Play className="w-4 h-4 fill-current ml-0.5" />
                                         </div>
                                     </div>
                                     {/* Progress bar */}
@@ -653,9 +674,9 @@ function HomePage() {
                                         <button
                                             onClick={(e) => handleRemoveHistory(e, item.movieId)}
                                             title="Xóa khỏi lịch sử"
-                                            className="text-zinc-500 hover:text-red-400 text-xs p-0.5 rounded transition-colors"
+                                            className="text-zinc-500 hover:text-red-400 p-0.5 rounded transition-colors"
                                         >
-                                            ✕
+                                            <X className="w-3.5 h-3.5" />
                                         </button>
                                     </div>
                                     <div className="flex items-center justify-between text-[11px] text-zinc-400 mt-2">
@@ -675,14 +696,14 @@ function HomePage() {
             <main id="movie-section" className="px-6 pb-16 relative z-10 scroll-mt-20">
                 {/* Header danh sách & Thống kê */}
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-2xl font-bold flex items-center gap-2">
+                    <h3 className="text-2xl font-bold flex items-center gap-2 border-l-4 border-red-600 pl-3">
                         {searchKeyword.trim() ? (
                             <span>
-                                🔎 Kết quả tìm kiếm cho:{" "}
+                                Kết quả tìm kiếm cho:{" "}
                                 <span className="text-red-500">"{searchKeyword.trim()}"</span>
                             </span>
                         ) : (
-                            <span>🔥 Khám phá phim</span>
+                            <span>Khám phá phim</span>
                         )}
                     </h3>
                     <span className="text-sm text-gray-400">
@@ -694,7 +715,7 @@ function HomePage() {
                 <div className="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-4 sm:p-5 mb-8 backdrop-blur-md shadow-xl flex flex-wrap items-center justify-between gap-4">
                     <div className="flex flex-wrap items-center gap-3">
                         <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
-                            <span>🔍</span>
+                            <SlidersHorizontal className="w-3.5 h-3.5 text-red-500" />
                             <span>Bộ lọc:</span>
                         </span>
 
@@ -758,7 +779,8 @@ function HomePage() {
                                 onClick={handleResetFilters}
                                 className="text-xs bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 font-semibold px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
                             >
-                                <span>✕ Đặt lại</span>
+                                <X className="w-3.5 h-3.5" />
+                                <span>Đặt lại</span>
                             </button>
                         )}
                     </div>
@@ -776,20 +798,21 @@ function HomePage() {
                     </div>
                 ) : fetchError ? (
                     <div className="text-center py-20 bg-red-950/20 rounded-2xl border border-red-500/30 px-6">
-                        <div className="text-5xl mb-3">🔌</div>
+                        <WifiOff className="w-12 h-12 text-red-400 mx-auto mb-3" />
                         <h4 className="text-lg font-bold text-red-400 mb-2">Mất kết nối máy chủ</h4>
                         <p className="text-sm text-zinc-300 max-w-lg mx-auto mb-5">{fetchError}</p>
                         <button
                             type="button"
                             onClick={fetchMoviesList}
-                            className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-5 py-2.5 rounded-lg transition-colors shadow-lg shadow-red-600/20"
+                            className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-5 py-2.5 rounded-lg transition-colors shadow-lg shadow-red-600/20 inline-flex items-center gap-1.5"
                         >
-                            ↻ Thử kết nối lại
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            <span>Thử kết nối lại</span>
                         </button>
                     </div>
                 ) : filteredMovies.length === 0 ? (
                     <div className="text-center py-20 bg-zinc-900/40 rounded-2xl border border-zinc-800">
-                        <div className="text-5xl mb-3">🎬</div>
+                        <Film className="w-12 h-12 text-zinc-600 mx-auto mb-3" />
                         <h4 className="text-lg font-bold text-white mb-2">Không tìm thấy phim phù hợp</h4>
                         <p className="text-sm text-zinc-400 mb-5">
                             Thử thay đổi thể loại, năm phát hành hoặc từ khóa tìm kiếm của bạn.
@@ -840,14 +863,19 @@ function HomePage() {
                                                 <span>{movie.release_year}</span>
                                             )}
                                             {movie.view_count !== undefined && (
-                                                <span>• 👁 {movie.view_count}</span>
+                                                <span className="inline-flex items-center gap-1">
+                                                    <span>•</span>
+                                                    <Eye className="w-3 h-3" />
+                                                    <span>{movie.view_count}</span>
+                                                </span>
                                             )}
                                         </div>
 
                                         {/* Nút hành động */}
                                         <div className="flex gap-2 mt-3">
-                                            <button className="bg-white text-black text-xs font-bold px-3 py-1.5 rounded hover:bg-gray-200 transition-colors">
-                                                ▶ Xem
+                                            <button className="bg-white text-black text-xs font-bold px-3 py-1.5 rounded hover:bg-gray-200 transition-colors inline-flex items-center gap-1">
+                                                <Play className="w-3 h-3 fill-current" />
+                                                <span>Xem</span>
                                             </button>
                                             <button
                                                 onClick={(e) => handleToggleBookmark(e, movie.id, movie.title)}
@@ -857,7 +885,17 @@ function HomePage() {
                                                         : "bg-gray-600/80 hover:bg-gray-500 text-white"
                                                 }`}
                                             >
-                                                {bookmarkedIds.has(movie.id) ? "✓ Đã lưu" : "+ Lưu"}
+                                                {bookmarkedIds.has(movie.id) ? (
+                                                    <>
+                                                        <Check className="w-3 h-3" />
+                                                        <span>Đã lưu</span>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <Plus className="w-3 h-3" />
+                                                        <span>Lưu</span>
+                                                    </>
+                                                )}
                                             </button>
                                         </div>
                                     </div>
@@ -866,9 +904,9 @@ function HomePage() {
                                     {bookmarkedIds.has(movie.id) && (
                                         <div
                                             title="Đã lưu vào danh sách yêu thích"
-                                            className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center text-xs shadow-lg shadow-red-600/50"
+                                            className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center shadow-lg shadow-red-600/50"
                                         >
-                                            ♥
+                                            <Heart className="w-3.5 h-3.5 fill-current" />
                                         </div>
                                     )}
 
@@ -896,12 +934,13 @@ function HomePage() {
                                 <button
                                     onClick={() => handlePageChange(currentPage - 1)}
                                     disabled={currentPage === 1}
-                                    className={`px-4 py-2 rounded font-semibold text-sm transition-colors ${currentPage === 1
+                                    className={`px-4 py-2 rounded font-semibold text-sm transition-colors inline-flex items-center gap-1 ${currentPage === 1
                                             ? "bg-zinc-800/50 text-gray-600 cursor-not-allowed"
                                             : "bg-zinc-800 text-gray-200 hover:bg-zinc-700 hover:text-white"
                                         }`}
                                 >
-                                    ◀ Trước
+                                    <ChevronLeft className="w-4 h-4" />
+                                    <span>Trước</span>
                                 </button>
 
                                 {/* Các nút số trang */}
@@ -945,12 +984,13 @@ function HomePage() {
                                 <button
                                     onClick={() => handlePageChange(currentPage + 1)}
                                     disabled={currentPage === totalPages}
-                                    className={`px-4 py-2 rounded font-semibold text-sm transition-colors ${currentPage === totalPages
+                                    className={`px-4 py-2 rounded font-semibold text-sm transition-colors inline-flex items-center gap-1 ${currentPage === totalPages
                                             ? "bg-zinc-800/50 text-gray-600 cursor-not-allowed"
                                             : "bg-zinc-800 text-gray-200 hover:bg-zinc-700 hover:text-white"
                                         }`}
                                 >
-                                    Sau ▶
+                                    <span>Sau</span>
+                                    <ChevronRight className="w-4 h-4" />
                                 </button>
                             </div>
                         )}
@@ -989,8 +1029,8 @@ function HomePage() {
                         {/* Modal Header */}
                         <div className="flex items-center justify-between pb-4 border-b border-zinc-800 flex-shrink-0">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-2xl bg-red-600/20 border border-red-500/30 flex items-center justify-center text-red-500 text-lg">
-                                    🔖
+                                <div className="w-10 h-10 rounded-2xl bg-red-600/20 border border-red-500/30 flex items-center justify-center text-red-500">
+                                    <Bookmark className="w-5 h-5" />
                                 </div>
                                 <div>
                                     <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -1018,8 +1058,8 @@ function HomePage() {
                         <div className="py-6 overflow-y-auto flex-1">
                             {bookmarkedList.length === 0 ? (
                                 <div className="text-center py-16 space-y-3">
-                                    <div className="w-16 h-16 rounded-full bg-zinc-800/80 mx-auto flex items-center justify-center text-zinc-500 text-2xl">
-                                        🎬
+                                    <div className="w-16 h-16 rounded-full bg-zinc-800/80 mx-auto flex items-center justify-center text-zinc-500">
+                                        <Film className="w-7 h-7" />
                                     </div>
                                     <p className="text-sm font-bold text-white">Chưa có phim nào trong danh sách!</p>
                                     <p className="text-xs text-zinc-400 max-w-sm mx-auto">
@@ -1089,7 +1129,7 @@ function HomePage() {
             {/* Toast thông báo Bookmark */}
             {toastMessage && (
                 <div className="fixed bottom-8 right-8 z-50 bg-zinc-900 border border-amber-500/30 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-fade-in">
-                    <span className="text-xl">💖</span>
+                    <Heart className="w-5 h-5 text-red-500 fill-current" />
                     <span className="text-sm font-semibold">{toastMessage}</span>
                 </div>
             )}

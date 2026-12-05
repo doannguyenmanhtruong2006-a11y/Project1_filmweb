@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Home, ArrowLeft } from "lucide-react";
 
 /**
  * Trang hiển thị khi người dùng truy cập đường dẫn không tồn tại (404 Not Found)
@@ -34,15 +35,16 @@ function NotFoundPage() {
             to="/"
             className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-xl transition-all hover:scale-105 shadow-lg shadow-red-600/30 flex items-center gap-2 text-sm"
           >
-            <span>🏠</span>
+            <Home className="w-4 h-4" />
             <span>Quay lại Trang chủ</span>
           </Link>
           <button
             type="button"
             onClick={() => window.history.back()}
-            className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold px-5 py-3 rounded-xl border border-zinc-700 transition-colors text-sm"
+            className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold px-5 py-3 rounded-xl border border-zinc-700 transition-colors text-sm flex items-center gap-1.5"
           >
-            ← Quay lại trang trước
+            <ArrowLeft className="w-4 h-4" />
+            <span>Quay lại trang trước</span>
           </button>
         </div>
       </div>

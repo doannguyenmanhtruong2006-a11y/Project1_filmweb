@@ -1,6 +1,23 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
+import {
+  ArrowLeft,
+  Settings,
+  Play,
+  Film,
+  Bookmark,
+  Check,
+  Maximize2,
+  Minimize2,
+  Star,
+  Send,
+  MessageSquare,
+  Trash2,
+  X,
+  ExternalLink,
+  Tv,
+} from "lucide-react";
 import VideoPlayer, { getYouTubeId } from "../components/VideoPlayer";
 import ProfileModal from "../components/ProfileModal";
 import { API_BASE_URL } from "../config/api";
@@ -312,16 +329,19 @@ function MovieDetail() {
   // ===== TRANG LỖI =====
   if (error || !movie) {
     return (
-      <div className="min-h-screen bg-[#141414] text-white flex flex-col items-center justify-center gap-6">
-        <div className="text-6xl">🎬</div>
+      <div className="min-h-screen bg-[#141414] text-white flex flex-col items-center justify-center gap-6 px-6 text-center">
+        <div className="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400">
+          <Film className="w-8 h-8" />
+        </div>
         <h2 className="text-2xl font-bold text-gray-300">
           {error || "Không tìm thấy phim"}
         </h2>
         <button
           onClick={() => navigate("/")}
-          className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded transition-colors"
+          className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-xl transition-colors flex items-center gap-2 text-sm"
         >
-          ← Quay về trang chủ
+          <ArrowLeft className="w-4 h-4" />
+          <span>Quay về trang chủ</span>
         </button>
       </div>
     );
@@ -348,9 +368,10 @@ function MovieDetail() {
           </Link>
           <button
             onClick={() => navigate("/")}
-            className="hidden sm:flex items-center gap-2 text-gray-300 hover:text-white text-xs font-semibold bg-white/10 hover:bg-white/20 px-3.5 py-1.5 rounded-full transition-colors"
+            className="hidden sm:flex items-center gap-1.5 text-gray-300 hover:text-white text-xs font-semibold bg-white/10 hover:bg-white/20 px-3.5 py-1.5 rounded-full transition-colors"
           >
-            ← Trang chủ
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Trang chủ</span>
           </button>
         </div>
 
@@ -362,7 +383,8 @@ function MovieDetail() {
                   to="/admin"
                   className="bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors"
                 >
-                  <span>⚙️ Quản trị</span>
+                  <Settings className="w-3.5 h-3.5" />
+                  <span>Quản trị</span>
                 </Link>
               )}
 
@@ -378,7 +400,7 @@ function MovieDetail() {
                 <span className="text-xs font-semibold text-zinc-200 group-hover:text-white max-w-[110px] truncate">
                   {currentUser.username || currentUser.email}
                 </span>
-                <span className="text-[10px] text-zinc-400 group-hover:text-zinc-200">⚙️</span>
+                <Settings className="w-3 h-3 text-zinc-400 group-hover:text-zinc-200 transition-colors" />
               </button>
 
               <button
@@ -395,7 +417,8 @@ function MovieDetail() {
                 onClick={() => navigate("/")}
                 className="sm:hidden flex items-center gap-1 text-gray-300 hover:text-white text-xs font-semibold bg-white/10 px-3 py-1.5 rounded-full"
               >
-                ← Về chủ
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Về chủ</span>
               </button>
               <Link
                 to="/login"
@@ -440,64 +463,58 @@ function MovieDetail() {
               {movie.title}
             </h1>
 
-            {/* ===== HÀNG 1: Badge thông số thật từ Database ===== */}
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              {/* Điểm IMDb thật */}
+            {/* ===== HÀNG 1: Thông số phim gọn gàng theo chuẩn điện ảnh ===== */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3 text-sm text-zinc-300">
               {movie.imdb_score && (
-                <span className="flex items-center gap-1 bg-yellow-400/20 border border-yellow-400/50 text-yellow-400 text-sm font-bold px-3 py-1 rounded-md">
-                  ⭐ IMDb {movie.imdb_score}
+                <span className="inline-flex items-center gap-1.5 bg-amber-500/15 border border-amber-400/40 text-amber-300 font-bold px-2.5 py-0.5 rounded-md">
+                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  <span>{movie.imdb_score} IMDb</span>
                 </span>
               )}
 
-              {/* Nhãn phân loại độ tuổi thật */}
               {movie.age_rating && (
-                <span className="bg-zinc-700/80 border border-zinc-500 text-gray-200 text-sm font-bold px-3 py-1 rounded-md tracking-wide">
+                <span className="border border-zinc-500/80 text-zinc-200 text-xs font-bold px-2 py-0.5 rounded tracking-wider">
                   {movie.age_rating}
                 </span>
               )}
 
-              {/* Năm phát hành thật */}
-              {movie.release_year && (
-                <span className="bg-zinc-800 border border-zinc-600 text-gray-300 text-sm font-semibold px-3 py-1 rounded-md">
-                  📅 {movie.release_year}
-                </span>
-              )}
+              {movie.release_year && <span className="font-medium text-zinc-200">{movie.release_year}</span>}
 
-              {/* Thời lượng thật */}
               {movie.duration_min && (
-                <span className="bg-zinc-800 border border-zinc-600 text-gray-300 text-sm font-semibold px-3 py-1 rounded-md">
-                  🕐 {movie.duration_min} phút
-                </span>
+                <>
+                  <span className="text-zinc-600">•</span>
+                  <span>{movie.duration_min} phút</span>
+                </>
               )}
 
-              {/* Quốc gia thật */}
               {movie.country && (
-                <span className="bg-zinc-800 border border-zinc-600 text-gray-300 text-sm font-semibold px-3 py-1 rounded-md">
-                  🌍 {movie.country}
-                </span>
+                <>
+                  <span className="text-zinc-600">•</span>
+                  <span>{movie.country}</span>
+                </>
               )}
 
-              {/* Đạo diễn thật */}
-              {movie.director && (
-                <span className="bg-zinc-800 border border-zinc-600 text-gray-300 text-sm font-semibold px-3 py-1 rounded-md">
-                  🎬 ĐD: {movie.director}
-                </span>
-              )}
-
-              {/* Lượt xem */}
-              {movie.view_count !== undefined && (
-                <span className="bg-zinc-800 border border-zinc-600 text-gray-400 text-sm px-3 py-1 rounded-md">
-                  👁 {movie.view_count.toLocaleString()} lượt xem
-                </span>
-              )}
-
-              {/* Số tập */}
               {episodes.length > 0 && (
-                <span className="bg-red-600/20 border border-red-500/40 text-red-400 text-sm font-semibold px-3 py-1 rounded-md">
-                  🎞 {episodes.length} tập
-                </span>
+                <>
+                  <span className="text-zinc-600">•</span>
+                  <span className="text-red-400 font-semibold">{episodes.length} tập</span>
+                </>
+              )}
+
+              {movie.view_count !== undefined && (
+                <>
+                  <span className="text-zinc-600">•</span>
+                  <span className="text-zinc-400">{movie.view_count.toLocaleString()} lượt xem</span>
+                </>
               )}
             </div>
+
+            {/* Đạo diễn */}
+            {movie.director && (
+              <p className="text-sm text-zinc-400 mb-4">
+                Đạo diễn: <span className="text-zinc-200 font-medium">{movie.director}</span>
+              </p>
+            )}
 
             {/* ===== HÀNG 2: Thể loại thật từ Database ===== */}
             {movie.genres && movie.genres.length > 0 && (
@@ -505,9 +522,7 @@ function MovieDetail() {
                 {movie.genres.map((genre) => (
                   <span
                     key={genre.id}
-                    className="bg-zinc-900 hover:bg-red-600/20 border border-zinc-700 hover:border-red-500/50
-                               text-gray-300 hover:text-red-400 text-xs font-semibold px-3.5 py-1.5 rounded-full
-                               transition-colors cursor-default"
+                    className="bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 text-xs font-medium px-3 py-1 rounded-full transition-colors cursor-default"
                   >
                     {genre.name}
                   </span>
@@ -517,15 +532,7 @@ function MovieDetail() {
 
             {/* Nút hành động */}
             <div className="flex flex-wrap gap-3">
-              {/* Nút Xem Trailer */}
-              <button
-                onClick={() => setShowTrailer(true)}
-                className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold px-7 py-3 rounded-lg transition-all hover:scale-105 shadow-lg shadow-red-600/30 text-base"
-              >
-                ▶ Xem Trailer
-              </button>
-
-              {/* Nút Xem phim */}
+              {/* Nút Xem phim (Primary CTA) */}
               <button
                 onClick={() => {
                   if (!selectedEpisode && episodes.length > 0) {
@@ -535,36 +542,42 @@ function MovieDetail() {
                     .getElementById("episodes-section")
                     ?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="flex items-center gap-2 bg-white text-black font-bold px-7 py-3 rounded-lg transition-all hover:scale-105 hover:bg-gray-100 text-base shadow-lg"
+                className="flex items-center gap-2 bg-white hover:bg-zinc-200 text-black font-bold px-7 py-3 rounded-lg transition-all hover:scale-[1.02] text-sm sm:text-base shadow-lg"
               >
-                🎞 Xem phim
+                <Play className="w-4 h-4 fill-current" />
+                <span>Xem phim</span>
+              </button>
+
+              {/* Nút Xem Trailer (Secondary Crimson CTA) */}
+              <button
+                onClick={() => setShowTrailer(true)}
+                className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-lg transition-all hover:scale-[1.02] shadow-lg shadow-red-600/25 text-sm sm:text-base"
+              >
+                <Film className="w-4 h-4" />
+                <span>Xem Trailer</span>
               </button>
 
               {/* Nút Lưu Bookmark */}
               <button
                 onClick={handleToggleBookmark}
                 disabled={bookmarkLoading}
-                className={`flex items-center gap-2 font-bold px-6 py-3 rounded-lg transition-all active:scale-95 text-base border ${
+                className={`flex items-center gap-2 font-semibold px-5 py-3 rounded-lg transition-all active:scale-95 text-sm sm:text-base border ${
                   isBookmarked
-                    ? "bg-red-600/20 hover:bg-red-600/30 text-red-400 border-red-500/50 shadow-lg shadow-red-600/20"
-                    : "bg-zinc-800 hover:bg-zinc-700 text-white border-zinc-600"
+                    ? "bg-red-600/15 hover:bg-red-600/25 text-red-400 border-red-500/40"
+                    : "bg-zinc-800/80 hover:bg-zinc-700/80 text-white border-zinc-700"
                 }`}
               >
                 {bookmarkLoading ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : isBookmarked ? (
                   <>
-                    <svg className="w-5 h-5 text-red-500 fill-current" viewBox="0 0 24 24">
-                      <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                    </svg>
-                    <span>✓ Đã lưu yêu thích</span>
+                    <Check className="w-4 h-4 text-red-400" />
+                    <span>Đã lưu</span>
                   </>
                 ) : (
                   <>
-                    <svg className="w-5 h-5 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                    </svg>
-                    <span>+ Lưu vào yêu thích</span>
+                    <Bookmark className="w-4 h-4 text-zinc-300" />
+                    <span>Lưu phim</span>
                   </>
                 )}
               </button>
@@ -598,13 +611,18 @@ function MovieDetail() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsCinemaMode((prev) => !prev)}
-              className={`text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg border transition-all ${
+              className={`text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg border transition-all flex items-center gap-2 ${
                 isCinemaMode
                   ? "bg-amber-500 text-black border-amber-400 font-bold shadow-lg shadow-amber-500/20"
                   : "bg-zinc-800 hover:bg-zinc-700 text-gray-200 border-zinc-700"
               }`}
             >
-              🎬 {isCinemaMode ? "Thu nhỏ chế độ rạp" : "Mở rộng chế độ Rạp phim"}
+              {isCinemaMode ? (
+                <Minimize2 className="w-4 h-4" />
+              ) : (
+                <Maximize2 className="w-4 h-4" />
+              )}
+              <span>{isCinemaMode ? "Thu nhỏ chế độ rạp" : "Mở rộng chế độ Rạp phim"}</span>
             </button>
           </div>
         </div>
@@ -643,57 +661,59 @@ function MovieDetail() {
         ) : (
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-10 text-center mb-8">
             <p className="text-gray-400 mb-4">Chưa có tập phim chính thức cho phim này.</p>
-            <button
-              onClick={() =>
-                setSelectedEpisode({
-                  id: "demo",
-                  episode_number: 1,
-                  video_url: "https://vjs.zencdn.net/v/oceans.mp4",
-                })
-              }
-              className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2.5 rounded-lg transition-colors"
-            >
-              🎬 Trải nghiệm Video.js Player (Bản Demo)
-            </button>
-          </div>
-        )}
-
-        {/* Danh sách các tập phim */}
-        {episodes.length > 0 && (
-          <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-6 backdrop-blur-sm">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-gray-200 flex items-center gap-2">
-                <span>🎞 Chọn tập phim ({episodes.length} tập)</span>
-              </h3>
-              <span className="text-xs text-gray-400">
-                Click vào tập để chuyển video ngay lập tức
-              </span>
+              <button
+                onClick={() =>
+                  setSelectedEpisode({
+                    id: "demo",
+                    episode_number: 1,
+                    video_url: "https://vjs.zencdn.net/v/oceans.mp4",
+                  })
+                }
+                className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2.5 rounded-lg transition-colors inline-flex items-center gap-2 text-sm"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                <span>Trải nghiệm Video.js Player (Bản Demo)</span>
+              </button>
             </div>
+          )}
 
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
-              {[...episodes]
-                .sort((a, b) => a.episode_number - b.episode_number)
-                .map((ep) => {
-                  const isActive = selectedEpisode?.id === ep.id;
-                  const isHls = ep.video_url && ep.video_url.includes(".m3u8");
+          {/* Danh sách các tập phim */}
+          {episodes.length > 0 && (
+            <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-6 backdrop-blur-sm">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-bold text-gray-200 flex items-center gap-2">
+                  <Tv className="w-5 h-5 text-red-500" />
+                  <span>Chọn tập phim ({episodes.length} tập)</span>
+                </h3>
+                <span className="text-xs text-gray-400">
+                  Click vào tập để chuyển video ngay lập tức
+                </span>
+              </div>
 
-                  return (
-                    <button
-                      key={ep.id}
-                      onClick={() => {
-                        setSelectedEpisode(ep);
-                        setInitialSeekTime(0);
-                      }}
-                      className={`relative p-3.5 rounded-xl font-bold text-sm transition-all flex flex-col items-center justify-center gap-1 hover:scale-105 active:scale-95 ${
-                        isActive
-                          ? "bg-red-600 text-white shadow-xl shadow-red-600/40 ring-2 ring-red-400"
-                          : "bg-zinc-800/90 hover:bg-zinc-700 text-gray-200 border border-zinc-700/80"
-                      }`}
-                    >
-                      <div className="flex items-center gap-1">
-                        {isActive && <span className="animate-pulse">▶</span>}
-                        <span>Tập {ep.episode_number}</span>
-                      </div>
+              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+                {[...episodes]
+                  .sort((a, b) => a.episode_number - b.episode_number)
+                  .map((ep) => {
+                    const isActive = selectedEpisode?.id === ep.id;
+                    const isHls = ep.video_url && ep.video_url.includes(".m3u8");
+
+                    return (
+                      <button
+                        key={ep.id}
+                        onClick={() => {
+                          setSelectedEpisode(ep);
+                          setInitialSeekTime(0);
+                        }}
+                        className={`relative p-3.5 rounded-xl font-bold text-sm transition-all flex flex-col items-center justify-center gap-1 hover:scale-105 active:scale-95 ${
+                          isActive
+                            ? "bg-red-600 text-white shadow-xl shadow-red-600/40 ring-2 ring-red-400"
+                            : "bg-zinc-800/90 hover:bg-zinc-700 text-gray-200 border border-zinc-700/80"
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5">
+                          {isActive && <Play className="w-3 h-3 fill-current animate-pulse" />}
+                          <span>Tập {ep.episode_number}</span>
+                        </div>
                       <span
                         className={`text-[10px] px-1.5 py-0.5 rounded uppercase tracking-wider font-semibold ${
                           isActive
@@ -744,7 +764,8 @@ function MovieDetail() {
         {/* Khung Viết Đánh Giá Mới */}
         <div className="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-6 mb-8 backdrop-blur-sm">
           <h3 className="text-base font-bold text-white mb-3 flex items-center gap-2">
-            <span>✍️ Viết nhận xét của bạn</span>
+            <MessageSquare className="w-4 h-4 text-red-500" />
+            <span>Viết nhận xét của bạn</span>
           </h3>
 
           <form onSubmit={handleSubmitReview} className="space-y-4">
@@ -808,7 +829,8 @@ function MovieDetail() {
                   </>
                 ) : (
                   <>
-                    <span>🚀 Gửi nhận xét</span>
+                    <Send className="w-4 h-4" />
+                    <span>Gửi nhận xét</span>
                   </>
                 )}
               </button>
@@ -824,7 +846,7 @@ function MovieDetail() {
 
           {reviewsList.length === 0 ? (
             <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-2xl p-8 text-center text-zinc-400 text-sm">
-              <p className="text-2xl mb-2">💬</p>
+              <MessageSquare className="w-8 h-8 mx-auto mb-2 text-zinc-600" />
               <p className="font-semibold text-white">Chưa có bình luận nào cho bộ phim này</p>
               <p className="text-xs text-zinc-500 mt-1">Hãy là người đầu tiên để lại đánh giá nhé!</p>
             </div>
@@ -908,10 +930,10 @@ function MovieDetail() {
         <section className="max-w-6xl mx-auto px-6 mt-14">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h3 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-                <span>🎬 Phim cùng thể loại</span>
+              <h3 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5 border-l-4 border-red-600 pl-4">
+                <span>Phim cùng thể loại</span>
               </h3>
-              <p className="text-xs text-zinc-400 mt-1">
+              <p className="text-xs text-zinc-400 mt-1 pl-5">
                 Gợi ý các bộ phim tương tự có thể bạn sẽ thích
               </p>
             </div>
@@ -987,9 +1009,9 @@ function MovieDetail() {
               {/* Nút đóng modal */}
               <button
                 onClick={() => setShowTrailer(false)}
-                className="absolute top-4 right-4 z-20 bg-black/70 hover:bg-black text-white w-9 h-9 rounded-full flex items-center justify-center text-lg font-bold transition-all hover:scale-110 shadow-lg"
+                className="absolute top-4 right-4 z-20 bg-black/70 hover:bg-black text-white w-9 h-9 rounded-full flex items-center justify-center transition-all hover:scale-110 shadow-lg"
               >
-                ✕
+                <X className="w-5 h-5" />
               </button>
 
               {/* Khung chiếu Video Trailer tại chỗ */}
@@ -1047,7 +1069,8 @@ function MovieDetail() {
                       rel="noopener noreferrer"
                       className="text-xs text-red-400 hover:text-red-300 transition-colors flex items-center gap-1"
                     >
-                      Mở YouTube ↗
+                      <span>Mở YouTube</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   )}
                 </div>
@@ -1060,7 +1083,11 @@ function MovieDetail() {
       {/* Toast thông báo Bookmark */}
       {bookmarkToast && (
         <div className="fixed bottom-8 right-8 z-50 bg-zinc-900 border border-zinc-700 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-fade-in border-amber-500/30">
-          <span className="text-xl">{isBookmarked ? "💖" : "🗑️"}</span>
+          {isBookmarked ? (
+            <Bookmark className="w-5 h-5 text-red-500 fill-current" />
+          ) : (
+            <Trash2 className="w-5 h-5 text-zinc-400" />
+          )}
           <span className="text-sm font-semibold">{bookmarkToast}</span>
         </div>
       )}
@@ -1068,7 +1095,7 @@ function MovieDetail() {
       {/* Toast thông báo Đánh giá */}
       {reviewToast && (
         <div className="fixed bottom-8 right-8 z-50 bg-zinc-900 border border-zinc-700 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-fade-in border-amber-500/30">
-          <span className="text-xl">🌟</span>
+          <Star className="w-5 h-5 text-amber-400 fill-current" />
           <span className="text-sm font-semibold">{reviewToast}</span>
         </div>
       )}

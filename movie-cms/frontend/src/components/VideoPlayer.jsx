@@ -1,6 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
 import videojs from "video.js";
 import "video.js/dist/video-js.css";
+import {
+  Play,
+  RotateCcw,
+  RotateCw,
+  Settings,
+  SkipForward,
+  Maximize2,
+  Minimize2,
+  Clock,
+  AlertTriangle,
+  Check,
+} from "lucide-react";
 
 /**
  * Extract YouTube ID from URL if valid
@@ -351,7 +363,8 @@ export function VideoPlayer({
         <div className="absolute top-0 left-0 right-0 z-20 p-4 bg-gradient-to-b from-black/85 via-black/50 to-transparent flex items-center justify-between pointer-events-auto">
           <div className="flex items-center gap-3">
             <span className="bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded shadow-md tracking-wider flex items-center gap-1.5">
-              <span>▶</span> YOUTUBE STREAM
+              <Play className="w-3 h-3 fill-current" />
+              <span>YOUTUBE STREAM</span>
             </span>
             <span className="text-sm font-semibold text-gray-200 drop-shadow">
               {title} {episodeNumber ? `• Tập ${episodeNumber}` : ""}
@@ -364,9 +377,10 @@ export function VideoPlayer({
               <button
                 onClick={onNextEpisode}
                 title="Chuyển sang tập tiếp theo"
-                className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 shadow-lg shadow-red-600/30 transition-all hover:scale-105"
+                className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-red-600/30 transition-all hover:scale-105"
               >
-                Tập kế ⏭️
+                <span>Tập kế</span>
+                <SkipForward className="w-3.5 h-3.5" />
               </button>
             )}
 
@@ -380,7 +394,12 @@ export function VideoPlayer({
                     : "bg-black/60 hover:bg-black/80 text-white/90 border-white/10"
                 }`}
               >
-                🎬 {isCinemaMode ? "Thu nhỏ" : "Chế độ Rạp"}
+                {isCinemaMode ? (
+                  <Minimize2 className="w-3.5 h-3.5" />
+                ) : (
+                  <Maximize2 className="w-3.5 h-3.5" />
+                )}
+                <span>{isCinemaMode ? "Thu nhỏ" : "Chế độ Rạp"}</span>
               </button>
             )}
           </div>
@@ -425,18 +444,20 @@ export function VideoPlayer({
           <button
             onClick={() => handleSeek(-10)}
             title="Lùi lại 10 giây (Phím ←)"
-            className="bg-black/60 hover:bg-black/80 text-white/90 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 border border-white/10 transition-all hover:scale-105"
+            className="bg-black/60 hover:bg-black/80 text-white/90 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border border-white/10 transition-all hover:scale-105"
           >
-            ↺ 10s
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>10s</span>
           </button>
 
           {/* Tua đi 10s */}
           <button
             onClick={() => handleSeek(10)}
             title="Tua tới 10 giây (Phím →)"
-            className="bg-black/60 hover:bg-black/80 text-white/90 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 border border-white/10 transition-all hover:scale-105"
+            className="bg-black/60 hover:bg-black/80 text-white/90 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border border-white/10 transition-all hover:scale-105"
           >
-            10s ↻
+            <span>10s</span>
+            <RotateCw className="w-3.5 h-3.5" />
           </button>
 
           {/* Menu chọn chất lượng Video (Quality Selector) */}
@@ -451,7 +472,7 @@ export function VideoPlayer({
                   : "bg-black/60 hover:bg-black/80 text-white/90 border-white/10"
               }`}
             >
-              <span>⚙️</span>
+              <Settings className="w-3.5 h-3.5" />
               <span>{selectedQuality}</span>
             </button>
 
@@ -479,7 +500,7 @@ export function VideoPlayer({
                       <span className="font-semibold">{opt.label}</span>
                       <span className="text-[10px] text-zinc-500">{opt.desc}</span>
                     </div>
-                    {selectedQuality === opt.label && <span className="text-red-400 text-xs font-bold">✓</span>}
+                    {selectedQuality === opt.label && <Check className="w-3.5 h-3.5 text-red-400" />}
                   </button>
                 ))}
               </div>
@@ -491,9 +512,10 @@ export function VideoPlayer({
             <button
               onClick={onNextEpisode}
               title="Chuyển sang tập tiếp theo"
-              className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 shadow-lg shadow-red-600/30 transition-all hover:scale-105"
+              className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-red-600/30 transition-all hover:scale-105"
             >
-              Tập kế ⏭️
+              <span>Tập kế</span>
+              <SkipForward className="w-3.5 h-3.5" />
             </button>
           )}
 
@@ -508,7 +530,12 @@ export function VideoPlayer({
                   : "bg-black/60 hover:bg-black/80 text-white/90 border-white/10"
               }`}
             >
-              🎬 {isCinemaMode ? "Thu nhỏ" : "Chế độ Rạp"}
+              {isCinemaMode ? (
+                <Minimize2 className="w-3.5 h-3.5" />
+              ) : (
+                <Maximize2 className="w-3.5 h-3.5" />
+              )}
+              <span>{isCinemaMode ? "Thu nhỏ" : "Chế độ Rạp"}</span>
             </button>
           )}
         </div>
@@ -522,7 +549,7 @@ export function VideoPlayer({
       {/* Thông báo tiếp tục xem */}
       {resumePrompt && (
         <div className="absolute top-16 left-6 z-30 bg-black/80 backdrop-blur-md border border-amber-500/40 text-amber-300 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl flex items-center gap-2 animate-fade-in pointer-events-none">
-          <span>⏱️</span>
+          <Clock className="w-3.5 h-3.5" />
           <span>{resumePrompt}</span>
         </div>
       )}
@@ -530,7 +557,7 @@ export function VideoPlayer({
       {/* Toast thông báo chất lượng video */}
       {qualityToast && (
         <div className="absolute top-16 right-6 z-30 bg-black/85 backdrop-blur-md border border-red-500/40 text-red-300 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl flex items-center gap-2 animate-fade-in pointer-events-none">
-          <span>⚙️</span>
+          <Settings className="w-3.5 h-3.5" />
           <span>{qualityToast}</span>
         </div>
       )}
@@ -538,7 +565,7 @@ export function VideoPlayer({
       {/* Thông báo lỗi phát video nếu có */}
       {loadError && (
         <div className="absolute inset-0 z-30 bg-black/80 flex flex-col items-center justify-center p-6 text-center">
-          <div className="text-4xl mb-3">⚠️</div>
+          <AlertTriangle className="w-10 h-10 text-amber-400 mb-3" />
           <h4 className="text-lg font-bold text-white mb-2">Lỗi tải luồng video</h4>
           <p className="text-sm text-gray-300 max-w-md mb-4">{loadError}</p>
           <button

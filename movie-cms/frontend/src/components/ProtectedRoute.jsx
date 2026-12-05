@@ -1,17 +1,48 @@
 import { Navigate } from "react-router-dom";
 
 /**
+ * Giải mã payload của JWT ở client để kiểm tra hạn sử dụng (exp)
+ * (Lưu ý: Xác thực chữ ký thực sự vẫn do Backend đảm nhiệm)
+ */
+function isTokenExpired(rawToken) {
+  try {
+    const cleanToken = rawToken.startsWith("Bearer ")
+      ? rawToken.slice(7).trim()
+      : rawToken.trim();
+    const parts = cleanToken.split(".");
+    if (parts.length !== 3) return true;
+
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split("")
+        .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+        .join("")
+    );
+    const payload = JSON.parse(jsonPayload);
+    if (payload.exp && Date.now() >= payload.exp * 1000) {
+      return true;
+    }
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+/**
  * Component Bốt gác bảo vệ (Protected Route)
- * - Kiểm tra token đăng nhập trong localStorage
+ * - Kiểm tra token đăng nhập tồn tại và còn hạn (exp)
  * - Kiểm tra quyền hạn (Role) của tài khoản
- * - Nếu không hợp lệ: Lập tức đá văng về /login hoặc /
+ * - Nếu không hợp lệ hoặc hết hạn: Xóa phiên cũ và chuyển về /login hoặc /
  */
 function ProtectedRoute({ children, requiredRole = "ADMIN" }) {
   const token = localStorage.getItem("token");
   const savedUser = localStorage.getItem("user");
 
-  // 1. Chưa đăng nhập (không có Token hoặc thông tin User)
-  if (!token || !savedUser) {
+  // 1. Chưa đăng nhập hoặc Token không hợp lệ / đã hết hạn
+  if (!token || !savedUser || isTokenExpired(token)) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
     return <Navigate to="/login" replace />;
   }
 
@@ -26,7 +57,7 @@ function ProtectedRoute({ children, requiredRole = "ADMIN" }) {
 
     // 3. Hợp lệ hoàn toàn: Mở cổng cho vào trang đích
     return children;
-  } catch (error) {
+  } catch {
     // Trường hợp dữ liệu user bị hỏng
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -35,4 +66,3 @@ function ProtectedRoute({ children, requiredRole = "ADMIN" }) {
 }
 
 export default ProtectedRoute;
-

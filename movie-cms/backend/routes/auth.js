@@ -11,11 +11,24 @@ const JWT_SECRET = process.env.JWT_SECRET || "CHIA_KHOA_BI_MAT";
 router.post("/register", async (req, res) => {
   try {
     const { username, email, password } = req.body;
-    if (!email || !password)
+    const trimmedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    const trimmedUsername = typeof username === "string" ? username.trim() : "";
+
+    if (!trimmedEmail || !password) {
       return res.status(400).json({ error: "Vui lòng nhập email và mật khẩu" });
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmedEmail)) {
+      return res.status(400).json({ error: "Định dạng email không hợp lệ" });
+    }
+
+    if (typeof password !== "string" || password.length < 6) {
+      return res.status(400).json({ error: "Mật khẩu phải có độ dài ít nhất 6 ký tự" });
+    }
 
     const existingUser = await prisma.users.findUnique({
-      where: { email: email },
+      where: { email: trimmedEmail },
     });
     if (existingUser)
       return res.status(400).json({ error: "Email này đã được sử dụng" });
@@ -24,7 +37,18 @@ router.post("/register", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     const newUser = await prisma.users.create({
-      data: { username: username, email: email, password: hashedPassword },
+      data: {
+        username: trimmedUsername || trimmedEmail.split("@")[0],
+        email: trimmedEmail,
+        password: hashedPassword,
+      },
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        role: true,
+        created_at: true,
+      },
     });
     res.status(201).json({ message: "Đăng ký thành công!", user: newUser });
   } catch (error) {
@@ -37,7 +61,13 @@ router.post("/register", async (req, res) => {
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
-    const user = await prisma.users.findUnique({ where: { email: email } });
+    const trimmedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+
+    if (!trimmedEmail || !password) {
+      return res.status(400).json({ error: "Vui lòng nhập đầy đủ email và mật khẩu" });
+    }
+
+    const user = await prisma.users.findUnique({ where: { email: trimmedEmail } });
     if (!user) return res.status(404).json({ error: "Email không tồn tại" });
 
     // Kiểm tra tài khoản đã bị xóa mềm vào thùng rác chưa

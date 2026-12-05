@@ -65,10 +65,14 @@ router.get("/movies/trash", verifyToken, verifyAdmin, async (req, res) => {
   }
 });
 
-// 3. API: Lấy chi tiết 1 bộ phim (Kèm danh sách thể loại)
+// 3. API: Lấy chi tiết 1 bộ phim (Kèm danh sách thể loại, chặn phim đã xóa mềm)
 router.get("/movies/:id", async (req, res) => {
   try {
     const movieId = parseInt(req.params.id);
+    if (isNaN(movieId)) {
+      return res.status(400).json({ error: "ID phim không hợp lệ" });
+    }
+
     const movie = await prisma.movies.findUnique({
       where: { id: movieId },
       include: {
@@ -79,7 +83,9 @@ router.get("/movies/:id", async (req, res) => {
         },
       },
     });
-    if (!movie) return res.status(404).json({ error: "Không tìm thấy phim" });
+    if (!movie || movie.is_deleted) {
+      return res.status(404).json({ error: "Không tìm thấy phim" });
+    }
 
     // Trích xuất danh sách thể loại sạch đẹp cho frontend (lọc thể loại chưa bị xóa)
     const formattedMovie = {

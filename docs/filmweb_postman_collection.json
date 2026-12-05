@@ -68,7 +68,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"truong@gmail.com\",\n  \"password\": \"123\"\n}"
+							"raw": "{\n  \"email\": \"truong@gmail.com\",\n  \"password\": \"123456\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/login",
@@ -479,6 +479,65 @@
 							"raw": "{{baseUrl}}/admin/dashboard-stats",
 							"host": ["{{baseUrl}}"],
 							"path": ["admin", "dashboard-stats"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "8. Media Upload (Admin)",
+			"item": [
+				{
+					"name": "Upload Video Phim / Trailer (POST /upload/video)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "video",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/upload/video",
+							"host": ["{{baseUrl}}"],
+							"path": ["upload", "video"]
+						}
+					}
+				},
+				{
+					"name": "Upload Ảnh Poster (POST /upload/image)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{token}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "image",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/upload/image",
+							"host": ["{{baseUrl}}"],
+							"path": ["upload", "image"]
 						}
 					}
 				}

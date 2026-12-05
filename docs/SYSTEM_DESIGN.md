@@ -2,7 +2,7 @@
 
 > **Dự án:** FILMWEB - Nền tảng Xem phim Trực tuyến & Quản trị Nội dung (CMS)  
 > **Học phần:** IT3150 - Project 1 | Đại học Bách Khoa Hà Nội (HUST)  
-> **Công nghệ áp dụng:** React (Vite), Tailwind CSS, Video.js, Node.js (Express), Prisma ORM, PostgreSQL.
+> **Công nghệ áp dụng:** React 19 (Vite), Tailwind CSS, Lucide Icons, Video.js, Node.js (Express + Multer), Prisma ORM, PostgreSQL.
 
 ---
 
@@ -12,8 +12,8 @@ Hệ thống được thiết kế theo mô hình **Client - Server** phân tầ
 
 ```mermaid
 graph TD
-    Client["Client Layer (Frontend)<br>React 18 + Vite + Tailwind CSS + Video.js Engine"]
-    Server["Application Layer (Backend)<br>Node.js + Express RESTful API + JWT Auth"]
+    Client["Client Layer (Frontend)<br>React 19 + Vite + Tailwind CSS + Lucide + Video.js"]
+    Server["Application Layer (Backend)<br>Node.js + Express RESTful API + JWT + Multer Static Media"]
     DB[("Data Layer (Database)<br>PostgreSQL 16 + Prisma ORM Client")]
 
     Client -- "HTTP / JSON REST Request<br>(Kèm Bearer Token)" --> Server
@@ -57,6 +57,7 @@ graph LR
     Admin --> UC10["Quản lý Thể loại (CRUD)"]
     Admin --> UC11["Quản lý Người dùng & Phân quyền"]
     Admin --> UC12["Quản lý Thùng rác (Khôi phục/Xóa vĩnh viễn)"]
+    Admin --> UC13["Upload Video/Poster từ máy & Quản lý Trailer"]
 ```
 
 ---
@@ -98,6 +99,7 @@ erDiagram
         int duration_min
         string director
         string country
+        string trailer_url
         boolean is_deleted
         datetime deleted_at
     }
@@ -166,6 +168,7 @@ erDiagram
 | `duration_min`| `INT` | | Yes | Thời lượng phim (phút) |
 | `director` | `VARCHAR(100)` | | Yes | Tên đạo diễn |
 | `country` | `VARCHAR(50)` | | Yes | Quốc gia sản xuất |
+| `trailer_url` | `VARCHAR(500)` | | Yes | Đường dẫn Trailer chính thức (YouTube hoặc file MP4 cục bộ) |
 | `is_deleted` | `BOOLEAN` | | Yes | Trạng thái xóa mềm |
 | `deleted_at` | `TIMESTAMP` | | Yes | Thời điểm chuyển vào thùng rác |
 
@@ -220,10 +223,14 @@ erDiagram
    - Khi xóa, hệ thống chỉ cập nhật cờ `is_deleted = true` và ghi nhận timestamp `deleted_at`, không xóa dữ liệu vật lý.
    - Cho phép khôi phục nguyên vẹn 100% dữ liệu bất cứ lúc nào, hoặc dọn dẹp triệt để (Hard Delete) qua giao diện Quản trị Thùng rác.
 
-3. **Trình phát Video Player đa định dạng (Video.js Engine):**
-   - Tự động nhận diện MIME type dựa trên đuôi URL: Luồng MP4 truyền thống hoặc luồng truyền phát thích ứng HLS (`application/x-mpegURL` / `.m3u8`).
-   - Tích hợp Chế độ Rạp chiếu phim (Cinema Mode), tua nhanh/lùi 10 giây bằng phím tắt, ghi nhận lượt xem thông minh sau 5 giây playback.
+3. **Trình phát Video Player đa nguồn & Chất lượng linh hoạt (Video.js + YouTube Embed):**
+   - Tự động nhận diện nguồn phát: Luồng MP4 cục bộ, truyền phát thích ứng HLS (`application/x-mpegURL` / `.m3u8`), hoặc nhúng trình phát YouTube bản quyền tại chỗ.
+   - Tích hợp Chế độ Rạp chiếu phim (Cinema Mode), tua nhanh/lùi 10 giây bằng phím tắt, menu chọn chất lượng (`1080p`, `720p`, `480p`, `Auto`), phát Trailer tại chỗ không rời trang và tự động ghi nhận lượt xem sau 5 giây playback.
 
-4. **Tiếp tục xem (Continue Watching) tối ưu hiệu năng:**
-   - Sử dụng `localStorage` phía trình duyệt để lưu lại tiến trình xem (phim nào, tập mấy, dừng ở giây thứ bao nhiêu, % hoàn thành).
-   - Giải pháp này mang lại trải nghiệm mượt mà tức thì cho người dùng mà không tạo áp lực ghi liên tục (I/O) lên cơ sở dữ liệu PostgreSQL.
+4. **Tiếp tục xem (Continue Watching) & Tìm kiếm thông minh không dấu:**
+   - Sử dụng `localStorage` phía trình duyệt để lưu lại tiến trình xem (phim nào, tập mấy, dừng ở giây thứ bao nhiêu, `%` hoàn thành) giúp khôi phục tức thì mà không tạo áp lực ghi liên tục lên PostgreSQL.
+   - Bộ tìm kiếm Live Search chuẩn hóa Unicode (`normalizeText`) hỗ trợ gõ tiếng Việt không dấu theo tên phim, đạo diễn, quốc gia, năm và thể loại, kèm gợi ý tức thì ngay trên thanh điều hướng.
+
+5. **Tải lên & Phục vụ Media trực tiếp từ máy chủ (Multer + Static Streaming):**
+   - Tích hợp `multer` cho phép Quản trị viên tải trực tiếp file video phim/trailer (tối đa 2GB) vào `public/videos/` và ảnh poster (tối đa 20MB) vào `public/uploads/`.
+   - Express Static Serving tự động hỗ trợ HTTP Range Requests (`206 Partial Content`) giúp người xem tua nhanh video cục bộ mượt mà.

@@ -2,9 +2,9 @@
 
 > **Học phần:** IT3150 - Project 1 (Hệ thống Quản lý Danh mục & Phát trực tuyến Phim)  
 > **Đại học:** Đại học Bách Khoa Hà Nội (HUST)  
-> **Phiên bản:** 1.3.0  
-> **Base URL:** `http://localhost:5000`  
-> **Định dạng dữ liệu:** `application/json`  
+> **Phiên bản:** 1.4.0  
+> **Base URL:** `http://localhost:5000` (hoặc biến môi trường `VITE_API_URL` khi deploy)  
+> **Định dạng dữ liệu:** `application/json` (riêng Upload file dùng `multipart/form-data`)  
 > **Cơ chế xác thực:** JSON Web Token (JWT) qua Header `Authorization: Bearer <token>` hoặc `<token>`
 
 ---
@@ -19,6 +19,7 @@
 7. [Nhóm 6: Danh sách Phim Yêu thích (Bookmarks)](#nhóm-6-danh-sách-phim-yêu-thích)
 8. [Nhóm 7: Đánh giá & Bình luận Khán giả (Reviews & Ratings)](#nhóm-7-đánh-giá--bình-luận-khán-giả)
 9. [Nhóm 8: Bảng điều khiển Quản trị (Admin Dashboard Stats)](#nhóm-8-bảng-điều-khiển-quản-trị)
+10. [Nhóm 9: Tải lên Media - Video & Ảnh Poster (Upload)](#nhóm-9-tải-lên-media---video--ảnh-poster)
 
 ---
 
@@ -82,7 +83,7 @@
   ```json
   {
     "email": "truong@gmail.com",
-    "password": "123"
+    "password": "123456"
   }
   ```
 * **Response Thành công (`200 OK`):**
@@ -180,6 +181,7 @@
       "title": "Inception",
       "description": "Kẻ trộm tài liệu bí mật qua công nghệ chia sẻ giấc mơ...",
       "thumbnail_url": "https://image.tmdb.org/t/p/w500/...",
+      "trailer_url": "https://www.youtube.com/watch?v=YoHD9XEInc0",
       "release_year": 2010,
       "view_count": 15,
       "imdb_score": 8.8,
@@ -228,6 +230,7 @@
     "description": "Hành trình xuyên không gian tìm kiếm ngôi nhà mới cho nhân loại...",
     "release_year": 2014,
     "thumbnail_url": "https://image.tmdb.org/t/p/w500/...",
+    "trailer_url": "https://www.youtube.com/watch?v=zSWdZVtXT7E",
     "imdb_score": 8.7,
     "age_rating": "P",
     "duration_min": 169,
@@ -524,5 +527,43 @@
         "movie": { "title": "Inception" }
       }
     ]
+  }
+  ```
+
+---
+
+## NHÓM 9: TẢI LÊN MEDIA - VIDEO & ẢNH POSTER
+
+### 9.1. Upload file Video (Phim / Trailer) từ máy tính lên Server
+* **Endpoint:** `POST /upload/video`
+* **Quyền hạn:** `Admin` (Cần Token Admin)
+* **Content-Type:** `multipart/form-data`
+* **Form Field:** `video` (Hỗ trợ `.mp4`, `.mkv`, `.webm`, `.avi`, `.mov`, `.m4v`, `.ts`; dung lượng tối đa **2GB**)
+* **Thư mục lưu trữ & Static Route:** Lưu vào `backend/public/videos/` và phục vụ trực tiếp qua `GET /videos/:filename` (hỗ trợ HTTP Range Requests để tua video mượt).
+* **Response Thành công (`200 OK`):**
+  ```json
+  {
+    "message": "Tải lên video thành công!",
+    "filename": "1795512113445_my_movie.mp4",
+    "size": 52428800,
+    "url": "http://localhost:5000/videos/1795512113445_my_movie.mp4"
+  }
+  ```
+
+---
+
+### 9.2. Upload file Ảnh Poster / Thumbnail từ máy tính lên Server
+* **Endpoint:** `POST /upload/image`
+* **Quyền hạn:** `Admin` (Cần Token Admin)
+* **Content-Type:** `multipart/form-data`
+* **Form Field:** `image` (Hỗ trợ `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`; dung lượng tối đa **20MB**)
+* **Thư mục lưu trữ & Static Route:** Lưu vào `backend/public/uploads/` và phục vụ qua `GET /uploads/:filename`.
+* **Response Thành công (`200 OK`):**
+  ```json
+  {
+    "message": "Tải lên ảnh thành công!",
+    "filename": "1795512150000_poster.jpg",
+    "size": 245120,
+    "url": "http://localhost:5000/uploads/1795512150000_poster.jpg"
   }
   ```

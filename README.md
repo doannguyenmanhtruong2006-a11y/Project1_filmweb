@@ -2,8 +2,8 @@
 
 > **Học phần:** IT3150 - Project 1  
 > **Trường:** Đại học Bách Khoa Hà Nội (HUST)  
-> **Tiến độ:** Tuần 6/8 (Đã hoàn thiện Core Features, API Spec & System Design)  
-> **Công nghệ chính:** React 18, Vite, Tailwind CSS, Video.js, Node.js (Express), Prisma ORM, PostgreSQL
+> **Tiến độ:** Tuần 7/8 (Hoàn thiện Core Features, Tinh chỉnh Pre-Deployment & Tài liệu kỹ thuật)  
+> **Công nghệ chính:** React 19, Vite, Tailwind CSS, Lucide Icons, Video.js, Node.js (Express + Multer), Prisma ORM, PostgreSQL
 
 ---
 
@@ -17,10 +17,10 @@
 
 | Tầng hệ thống | Công nghệ | Chi tiết sử dụng |
 | :--- | :--- | :--- |
-| **Frontend** | React 18 + Vite | Giao diện Single Page Application (SPA), render tốc độ cao |
-| **Styling** | Tailwind CSS | Dark Cinema theme (`#141414`), responsive đa kích thước màn hình |
-| **Media Player** | Video.js v8.24 | Hỗ trợ phát MP4 Full HD và HLS Stream (`.m3u8`), Cinema Mode, tua 10s |
-| **Backend** | Node.js + Express | RESTful APIs, kiến trúc phân tầng middleware, router độc lập |
+| **Frontend** | React 19 + Vite | Giao diện Single Page Application (SPA), cấu hình tập trung qua `VITE_API_URL`, trang 404 |
+| **Styling & Icons** | Tailwind CSS + Lucide | Dark Cinema theme (`#141414`), icon SVG đơn sắc tối giản, responsive đa màn hình |
+| **Media Player** | Video.js v8.24 + YouTube | Hỗ trợ phát MP4 nội bộ, HLS (`.m3u8`), YouTube Stream, chọn chất lượng (`1080p/720p/480p/Auto`), Cinema Mode |
+| **Backend** | Node.js + Express + Multer | RESTful APIs, middleware JWT, tải lên & phục vụ trực tiếp Video (tối đa 2GB) và Poster |
 | **Bảo mật & Auth**| JWT + Bcrypt | Mã hóa mật khẩu 60 ký tự, phân quyền nghiêm ngặt `ADMIN` và `USER` |
 | **Database & ORM**| PostgreSQL + Prisma | Hệ quản trị CSDL quan hệ, truy vấn Type-safe qua Prisma Client |
 | **Lưu trữ cục bộ** | LocalStorage API | Lưu tiến trình xem dở (Continue Watching) không tốn tài nguyên DB |
@@ -32,15 +32,15 @@
 ### 👥 Phía Khán giả & Người dùng (Client Portal)
 - **Trang chủ Điện ảnh:** Banner trình chiếu Slideshow tự động đổi phim nổi bật mỗi 4 giây.
 - **Tiếp tục xem (Continue Watching):** Tự động ghi nhớ thời điểm đang xem dở (giây, phút, tập phim) và hiển thị thanh tiến độ `%` phong cách Netflix ngay ngoài trang chủ.
-- **Bộ lọc đa tiêu chí:** Lọc linh hoạt theo Thể loại, Năm phát hành, Tìm kiếm từ khóa (tên phim, đạo diễn) và Sắp xếp (Mới nhất, Xem nhiều nhất, Điểm IMDb cao nhất).
-- **Chi tiết & Trình phát Video chuyên nghiệp:** Phát video trực tiếp (MP4/HLS), chuyển tập phim mượt mà, chuyển đổi Chế độ Rạp phim (Cinema Mode), tự động ghi nhận lượt xem sau 5s.
+- **Tìm kiếm tức thì & Bộ lọc đa tiêu chí:** Live Search hỗ trợ tiếng Việt không dấu (tên phim, đạo diễn, quốc gia, năm, thể loại) kèm dropdown gợi ý nhanh ngay trên Navbar; lọc theo Thể loại, Năm phát hành và Sắp xếp.
+- **Chi tiết phim, Trailer tại chỗ & Phim cùng thể loại:** Phát Trailer chính thức ngay trên trang (MP4 nội bộ hoặc YouTube), gợi ý các phim tương tự cùng thể loại, trình phát Video.js hỗ trợ MP4/HLS/YouTube, chọn chất lượng, chuyển tập, Chế độ Rạp phim và tự động tăng lượt xem sau 5s.
 - **Yêu thích (Bookmarks):** Lưu/Bỏ lưu phim vào danh sách yêu thích cá nhân với 1 click.
 - **Đánh giá & Bình luận (Reviews):** Chấm điểm 1–5 sao, để lại nhận xét và xem điểm đánh giá trung bình từ cộng đồng.
 - **Hồ sơ cá nhân:** Xem thông tin, chỉnh sửa tên hiển thị và tự đổi mật khẩu tài khoản.
 
 ### 👑 Phía Quản trị viên (Admin CMS)
 - **Bảng điều khiển (Dashboard):** 6 thẻ chỉ số thời gian thực (KPIs), biểu đồ phân bổ thể loại phim, bảng kiểm tra trạng thái hạ tầng (Server, DB, Prisma, Video Engine), Top 5 phim xem nhiều nhất, Top 5 phim điểm cao nhất và các đánh giá mới nhất.
-- **Quản lý Phim & Video:** Thêm mới, chỉnh sửa thông tin phim, quản lý danh sách các tập phim và cập nhật link stream video.
+- **Quản lý Phim, Trailer & Upload Media từ máy:** Thêm mới, chỉnh sửa thông tin phim, tải lên trực tiếp file Poster (tối đa 20MB) và file Video/Trailer từ máy tính (tối đa 2GB) hoặc gắn link MP4/HLS/YouTube.
 - **Quản lý Thể loại:** CRUD danh mục thể loại kèm kiểm tra trùng tên và tự động đếm số lượng phim thực tế.
 - **Quản lý Người dùng:** Danh sách tài khoản, thêm người dùng mới, nâng/hạ quyền `ADMIN`/`USER`.
 - **Thùng rác Hệ thống (Soft Delete Bin):** Cơ chế bảo vệ dữ liệu 2 lớp, cho phép khôi phục nguyên vẹn 100% phim/thể loại/user hoặc dọn dẹp vĩnh viễn (Hard Delete).
@@ -79,8 +79,8 @@ cp .env.example .env
 npx prisma db push
 
 # 5. Khởi động Backend Server
-node server.js
-# Backend sẽ chạy tại: http://localhost:5000
+npm start
+# Backend sẽ chạy tại: http://localhost:5000 (hoặc theo biến PORT trong .env)
 ```
 
 ### Bước 2: Cài đặt & Khởi chạy Frontend
@@ -92,7 +92,10 @@ cd movie-cms/frontend
 # 2. Cài đặt các gói phụ thuộc
 npm install
 
-# 3. Khởi động Vite Dev Server
+# 3. (Tùy chọn) Tạo file .env nếu muốn trỏ sang Backend Deploy
+cp .env.example .env
+
+# 4. Khởi động Vite Dev Server
 npm run dev
 # Frontend sẽ chạy tại: http://localhost:5173
 ```
@@ -113,8 +116,8 @@ npm run dev
 - [x] **Tuần 1 - 2 (Phase 1):** Xác định Scope, Chọn Tech Stack, Thiết kế ERD Database.
 - [x] **Tuần 3 - 4 (Phase 2):** Database Migrations, API RESTful CRUD, Xác thực JWT, Crawl dữ liệu mẫu.
 - [x] **Tuần 5 - 6 (Phase 3):** Tích hợp Video Player, Bookmark, Continue Watching, Admin Dashboard, Reviews & Hoàn thành tài liệu API Spec.
-- [ ] **Tuần 7 (Phase 4 - Tiếp theo):** Tối ưu hóa, Triển khai Cloud (Vercel + Render + Neon/Supabase).
-- [ ] **Tuần 8 (Phase 4):** Soạn thảo Quyển Báo cáo kỹ thuật (PDF/Word), Slide bảo vệ & Video Demo.
+- [x] **Tuần 7 (Phase 4 - Đã xong bước chuẩn bị):** Tối ưu UI (Lucide SVG, Live Search, Quality Selector, 404), Upload Media, chuẩn hóa `VITE_API_URL` & `dotenv` sẵn sàng Deploy Cloud (Vercel + Render + Neon/Supabase).
+- [ ] **Tuần 8 (Phase 4 - Tiếp theo):** Triển khai Cloud (nếu cần), soạn thảo Quyển Báo cáo kỹ thuật (PDF/Word), Slide bảo vệ & Video Demo.
 
 ---
 

@@ -999,18 +999,38 @@ function HomePage() {
             </main>
 
             {/* ===== FOOTER ===== */}
-            <footer className="border-t border-gray-800 px-6 py-10 text-gray-500 text-sm">
-                <div className="max-w-6xl mx-auto">
-                    <p className="mb-4">© 2026 FILMWEB. Dự án học tập.</p>
-                    <div className="flex gap-6">
-                        <a href="#" className="hover:text-gray-300 transition-colors">
+            <footer className="border-t border-zinc-800/80 px-6 py-10 text-gray-500 text-sm">
+                <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <p className="text-zinc-300 font-semibold">© 2026 FILMWEB</p>
+                        <p className="text-xs text-zinc-500 mt-1">
+                            Đồ án 1 (IT3150) — Đại học Bách Khoa Hà Nội (HUST)
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap gap-6 text-xs sm:text-sm">
+                        <button
+                            type="button"
+                            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                            className="hover:text-gray-200 transition-colors"
+                        >
                             Trang chủ
-                        </a>
-                        <a href="#" className="hover:text-gray-300 transition-colors">
-                            Thể loại
-                        </a>
-                        <a href="#" className="hover:text-gray-300 transition-colors">
-                            Liên hệ
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                document
+                                    .getElementById("movie-section")
+                                    ?.scrollIntoView({ behavior: "smooth" })
+                            }
+                            className="hover:text-gray-200 transition-colors"
+                        >
+                            Thể loại &amp; Bộ lọc
+                        </button>
+                        <a
+                            href="mailto:truong@gmail.com"
+                            className="hover:text-gray-200 transition-colors"
+                        >
+                            Liên hệ (truong@gmail.com)
                         </a>
                     </div>
                 </div>

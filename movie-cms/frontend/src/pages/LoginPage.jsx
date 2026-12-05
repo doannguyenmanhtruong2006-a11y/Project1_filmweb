@@ -74,7 +74,7 @@ function LoginPage() {
           password: formData.password,
         });
 
-        setSuccessMessage("🎉 Đăng ký tài khoản thành công! Vui lòng đăng nhập.");
+        setSuccessMessage("Đăng ký tài khoản thành công! Vui lòng đăng nhập.");
         setIsLogin(true);
         setFormData((prev) => ({ ...prev, password: "", confirmPassword: "" }));
         setLoading(false);
@@ -102,7 +102,7 @@ function LoginPage() {
         localStorage.setItem("user", JSON.stringify(user));
       }
 
-      setSuccessMessage("✅ Đăng nhập thành công! Đang chuyển hướng...");
+      setSuccessMessage("Đăng nhập thành công! Đang chuyển hướng...");
 
       // 2. Chuyển hướng thông minh theo Role
       setTimeout(() => {

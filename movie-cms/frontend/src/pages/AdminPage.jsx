@@ -1,6 +1,29 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import {
+  BarChart3,
+  Trash2,
+  Film,
+  Eye,
+  Star,
+  Users,
+  Tv,
+  MessageSquare,
+  Zap,
+  Tag,
+  Server,
+  Flame,
+  Check,
+  AlertTriangle,
+  CheckCircle2,
+  Upload,
+  Plus,
+  User,
+  Shield,
+  Bookmark,
+  ArrowUpRight,
+} from "lucide-react";
 import { API_BASE_URL } from "../config/api";
 
 function AdminPage() {
@@ -1359,14 +1382,20 @@ function AdminPage() {
             <h1 className="text-xl font-extrabold text-white tracking-tight flex items-center gap-3">
               {activeMenu === "dashboard" ? (
                 <>
-                  <span>📊 Bảng điều khiển & Thống kê Hệ thống</span>
+                  <span className="inline-flex items-center gap-2">
+                    <BarChart3 className="w-5 h-5 text-red-500" />
+                    <span>Bảng điều khiển &amp; Thống kê Hệ thống</span>
+                  </span>
                   <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-red-600/20 text-red-400 border border-red-500/30">
                     Real-time Database
                   </span>
                 </>
               ) : activeMenu === "trash" ? (
                 <>
-                  <span className="text-amber-400">🗑️ Thùng rác Hệ thống</span>
+                  <span className="text-amber-400 inline-flex items-center gap-2">
+                    <Trash2 className="w-5 h-5" />
+                    <span>Thùng rác Hệ thống</span>
+                  </span>
                   <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30">
                     {trashList.length} phim • {trashGenresList.length} thể loại • {trashUsersList.length} người dùng đã xóa
                   </span>
@@ -1505,14 +1534,15 @@ function AdminPage() {
                       Tổng số phim
                     </span>
                     <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
-                      🎬
+                      <Film className="w-4 h-4" />
                     </div>
                   </div>
                   <p className="text-2xl font-black text-white mt-2">
                     {dashboardStats?.summary?.total_movies ?? moviesList.length}
                   </p>
-                  <span className="text-[11px] text-emerald-400 font-semibold mt-1 inline-block">
-                    ✓ Đang phát hành
+                  <span className="text-[11px] text-emerald-400 font-semibold mt-1 inline-flex items-center gap-1">
+                    <Check className="w-3 h-3" />
+                    <span>Đang phát hành</span>
                   </span>
                 </div>
 
@@ -1523,7 +1553,7 @@ function AdminPage() {
                       Tổng lượt xem
                     </span>
                     <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center">
-                      👁
+                      <Eye className="w-4 h-4" />
                     </div>
                   </div>
                   <p className="text-2xl font-black text-white mt-2">
@@ -1541,7 +1571,7 @@ function AdminPage() {
                       Điểm IMDb TB
                     </span>
                     <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
-                      ⭐
+                      <Star className="w-4 h-4 fill-amber-400" />
                     </div>
                   </div>
                   <p className="text-2xl font-black text-white mt-2">
@@ -1559,7 +1589,7 @@ function AdminPage() {
                       Người dùng
                     </span>
                     <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-                      👥
+                      <Users className="w-4 h-4" />
                     </div>
                   </div>
                   <p className="text-2xl font-black text-white mt-2">
@@ -1577,7 +1607,7 @@ function AdminPage() {
                       Tập phim video
                     </span>
                     <div className="w-8 h-8 rounded-lg bg-red-500/10 text-red-400 flex items-center justify-center">
-                      🎞
+                      <Tv className="w-4 h-4" />
                     </div>
                   </div>
                   <p className="text-2xl font-black text-white mt-2">
@@ -1595,7 +1625,7 @@ function AdminPage() {
                       Đánh giá khán giả
                     </span>
                     <div className="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
-                      💬
+                      <MessageSquare className="w-4 h-4" />
                     </div>
                   </div>
                   <p className="text-2xl font-black text-white mt-2">
@@ -1610,7 +1640,7 @@ function AdminPage() {
               {/* Lối tắt tác vụ Quản trị (Quick Actions Bar) */}
               <div className="bg-[#16161c] border border-zinc-800/80 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
-                  <span>⚡</span>
+                  <Zap className="w-3.5 h-3.5 text-amber-400" />
                   <span>Tác vụ nhanh:</span>
                 </span>
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -1618,31 +1648,36 @@ function AdminPage() {
                     onClick={handleOpenCreateModal}
                     className="flex items-center gap-1.5 px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-md shadow-red-600/20 cursor-pointer"
                   >
-                    <span>+ Thêm phim mới</span>
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Thêm phim mới</span>
                   </button>
                   <button
                     onClick={() => setActiveMenu("movies")}
                     className="flex items-center gap-1.5 px-3.5 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-xl text-xs font-bold transition-all hover:scale-105 cursor-pointer"
                   >
-                    <span>🎞 Quản lý tập phim</span>
+                    <Tv className="w-3.5 h-3.5 text-zinc-400" />
+                    <span>Quản lý tập phim</span>
                   </button>
                   <button
                     onClick={() => setActiveMenu("genres")}
                     className="flex items-center gap-1.5 px-3.5 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-xl text-xs font-bold transition-all hover:scale-105 cursor-pointer"
                   >
-                    <span>🏷️ Quản lý thể loại</span>
+                    <Tag className="w-3.5 h-3.5 text-zinc-400" />
+                    <span>Quản lý thể loại</span>
                   </button>
                   <button
                     onClick={() => setActiveMenu("users")}
                     className="flex items-center gap-1.5 px-3.5 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-xl text-xs font-bold transition-all hover:scale-105 cursor-pointer"
                   >
-                    <span>👥 Phân quyền user</span>
+                    <Users className="w-3.5 h-3.5 text-zinc-400" />
+                    <span>Phân quyền user</span>
                   </button>
                   <button
                     onClick={() => setActiveMenu("trash")}
                     className="flex items-center gap-1.5 px-3.5 py-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-xl text-xs font-bold transition-all hover:scale-105 cursor-pointer"
                   >
-                    <span>🗑️ Thùng rác ({dashboardStats?.summary?.trash_count ?? 0})</span>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Thùng rác ({dashboardStats?.summary?.trash_count ?? 0})</span>
                   </button>
                 </div>
               </div>
@@ -1654,7 +1689,8 @@ function AdminPage() {
                   <div className="flex items-center justify-between mb-5">
                     <div>
                       <h3 className="text-base font-bold text-white flex items-center gap-2">
-                        <span>🏷️ Phân bổ Thể loại Phim phổ biến</span>
+                        <Tag className="w-4 h-4 text-red-500" />
+                        <span>Phân bổ Thể loại Phim phổ biến</span>
                       </h3>
                       <p className="text-xs text-zinc-400 mt-0.5">
                         Thống kê số lượng phim thực tế theo từng danh mục thể loại
@@ -1700,7 +1736,8 @@ function AdminPage() {
                 <div className="bg-[#16161c] border border-zinc-800/80 rounded-2xl p-6 flex flex-col justify-between">
                   <div>
                     <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
-                      <span>🖥️ Hạ tầng & Trạng thái</span>
+                      <Server className="w-4 h-4 text-emerald-400" />
+                      <span>Hạ tầng &amp; Trạng thái</span>
                     </h3>
                     <p className="text-xs text-zinc-400 mb-5">
                       Kiểm tra trạng thái kết nối các module hệ thống
@@ -1757,7 +1794,8 @@ function AdminPage() {
                 {/* Bảng A: Top 5 xem nhiều nhất */}
                 <div className="bg-[#16161c] border border-zinc-800/80 rounded-2xl p-6">
                   <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
-                    <span>🔥 Top 5 Phim có lượt xem cao nhất</span>
+                    <Flame className="w-4 h-4 text-red-500" />
+                    <span>Top 5 Phim có lượt xem cao nhất</span>
                   </h3>
                   <p className="text-xs text-zinc-400 mb-4">
                     Xếp hạng theo tổng số lượt xem thực tế từ người dùng
@@ -1802,8 +1840,9 @@ function AdminPage() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <span className="text-sm font-extrabold text-purple-400 font-mono">
-                            👁 {m.view_count || 0}
+                          <span className="text-sm font-extrabold text-purple-400 font-mono inline-flex items-center justify-end gap-1">
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>{m.view_count || 0}</span>
                           </span>
                           <span className="text-[10px] text-zinc-500 block">lượt xem</span>
                         </div>
@@ -1815,7 +1854,8 @@ function AdminPage() {
                 {/* Bảng B: Top 5 IMDb cao nhất */}
                 <div className="bg-[#16161c] border border-zinc-800/80 rounded-2xl p-6">
                   <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
-                    <span>⭐ Top 5 Phim có điểm IMDb cao nhất</span>
+                    <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+                    <span>Top 5 Phim có điểm IMDb cao nhất</span>
                   </h3>
                   <p className="text-xs text-zinc-400 mb-4">
                     Những bộ phim được giới phê bình và khán giả đánh giá cao nhất
@@ -1874,7 +1914,8 @@ function AdminPage() {
               {/* Khối Đánh giá & Bình luận mới nhất từ cộng đồng */}
               <div className="bg-[#16161c] border border-zinc-800/80 rounded-2xl p-6">
                 <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
-                  <span>💬 Đánh giá & Bình luận mới nhất từ khán giả</span>
+                  <MessageSquare className="w-4 h-4 text-cyan-400" />
+                  <span>Đánh giá &amp; Bình luận mới nhất từ khán giả</span>
                 </h3>
                 <p className="text-xs text-zinc-400 mb-4">
                   Cập nhật các nhận xét mới nhất từ thành viên trên toàn hệ thống
@@ -1905,8 +1946,9 @@ function AdminPage() {
                           </p>
                         </div>
                         <div className="mt-3 pt-2 border-t border-zinc-800/60 flex items-center justify-between text-[11px] text-zinc-500">
-                          <span className="text-zinc-400 font-medium truncate max-w-[120px]">
-                            🎬 {rev.movie?.title || "Phim"}
+                          <span className="text-zinc-400 font-medium truncate max-w-[140px] inline-flex items-center gap-1.5">
+                            <Film className="w-3 h-3 text-zinc-500 flex-shrink-0" />
+                            <span className="truncate">{rev.movie?.title || "Phim"}</span>
                           </span>
                           <span>{new Date(rev.created_at).toLocaleDateString("vi-VN")}</span>
                         </div>
@@ -1939,8 +1981,9 @@ function AdminPage() {
               <p className="text-2xl font-black text-white mt-2">
                 {loading ? "..." : `${moviesList.length} phim`}
               </p>
-              <span className="text-[11px] text-emerald-400 font-semibold mt-1 inline-block">
-                ✓ Đã đồng bộ với Database
+              <span className="text-[11px] text-emerald-400 font-semibold mt-1 inline-flex items-center gap-1">
+                <Check className="w-3 h-3" />
+                <span>Đã đồng bộ với Database</span>
               </span>
             </div>
 
@@ -2369,7 +2412,10 @@ function AdminPage() {
                   : "text-zinc-400 hover:text-white hover:bg-zinc-800/60 border border-transparent"
               }`}
             >
-              <span>🎬 Phim đã xóa</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Film className="w-3.5 h-3.5" />
+                <span>Phim đã xóa</span>
+              </span>
               <span
                 className={`text-[10px] px-2 py-0.5 rounded-full font-black ${
                   trashTab === "movies"
@@ -2393,7 +2439,10 @@ function AdminPage() {
                   : "text-zinc-400 hover:text-white hover:bg-zinc-800/60 border border-transparent"
               }`}
             >
-              <span>🏷️ Thể loại đã xóa</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Tag className="w-3.5 h-3.5" />
+                <span>Thể loại đã xóa</span>
+              </span>
               <span
                 className={`text-[10px] px-2 py-0.5 rounded-full font-black ${
                   trashTab === "genres"
@@ -2417,7 +2466,10 @@ function AdminPage() {
                   : "text-zinc-400 hover:text-white hover:bg-zinc-800/60 border border-transparent"
               }`}
             >
-              <span>👥 Người dùng đã xóa</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5" />
+                <span>Người dùng đã xóa</span>
+              </span>
               <span
                 className={`text-[10px] px-2 py-0.5 rounded-full font-black ${
                   trashTab === "users"
@@ -2841,8 +2893,8 @@ function AdminPage() {
                               </td>
                               <td className="py-3.5 px-6">
                                 <div className="flex items-center gap-2.5">
-                                  <div className="w-7 h-7 rounded-lg bg-zinc-800 border border-zinc-700/60 text-zinc-400 flex items-center justify-center font-bold text-xs">
-                                    🏷️
+                                  <div className="w-7 h-7 rounded-lg bg-zinc-800 border border-zinc-700/60 text-zinc-400 flex items-center justify-center">
+                                    <Tag className="w-3.5 h-3.5" />
                                   </div>
                                   <div>
                                     <span className="font-bold text-white text-sm">
@@ -3106,11 +3158,13 @@ function AdminPage() {
                               <td className="py-3.5 px-6 text-center">
                                 {user.role === "ADMIN" ? (
                                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-red-500/10 text-red-400 border border-red-500/30">
-                                    👑 ADMIN
+                                    <Shield className="w-3 h-3" />
+                                    <span>ADMIN</span>
                                   </span>
                                 ) : (
                                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-zinc-800 text-zinc-400 border border-zinc-700">
-                                    👤 USER
+                                    <User className="w-3 h-3" />
+                                    <span>USER</span>
                                   </span>
                                 )}
                               </td>
@@ -3284,8 +3338,8 @@ function AdminPage() {
                         </td>
                         <td className="py-4 px-6">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-lg bg-red-600/10 border border-red-500/20 text-red-500 flex items-center justify-center font-bold text-xs">
-                              🏷️
+                            <div className="w-7 h-7 rounded-lg bg-red-600/10 border border-red-500/20 text-red-500 flex items-center justify-center">
+                              <Tag className="w-3.5 h-3.5" />
                             </div>
                             <span className="font-bold text-white text-sm">
                               {genre.name}
@@ -3502,17 +3556,20 @@ function AdminPage() {
                           <td className="py-4 px-6 text-center">
                             {user.role === "ADMIN" ? (
                               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-gradient-to-r from-red-500/10 to-amber-500/10 text-red-400 border border-red-500/30">
-                                👑 ADMIN
+                                <Shield className="w-3 h-3" />
+                                <span>ADMIN</span>
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/30">
-                                👤 USER
+                                <User className="w-3 h-3" />
+                                <span>USER</span>
                               </span>
                             )}
                           </td>
                           <td className="py-4 px-6 text-center">
-                            <span className="font-semibold text-zinc-300 bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded-lg">
-                              🔖 {user.bookmarks_count || 0} phim
+                            <span className="font-semibold text-zinc-300 bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5">
+                              <Bookmark className="w-3 h-3 text-red-500" />
+                              <span>{user.bookmarks_count || 0} phim</span>
                             </span>
                           </td>
                           <td className="py-4 px-6 text-zinc-400 text-xs">
@@ -3792,9 +3849,10 @@ function AdminPage() {
                             <span>Đang tải...</span>
                           </>
                         ) : (
-                          <>
-                            <span>📁 Tải ảnh từ máy</span>
-                          </>
+                          <span className="inline-flex items-center gap-1">
+                            <Upload className="w-3 h-3" />
+                            <span>Tải ảnh từ máy</span>
+                          </span>
                         )}
                       </label>
                       <input
@@ -3853,9 +3911,10 @@ function AdminPage() {
                             <span>Đang tải...</span>
                           </>
                         ) : (
-                          <>
-                            <span>📁 Tải trailer từ máy</span>
-                          </>
+                          <span className="inline-flex items-center gap-1">
+                            <Upload className="w-3 h-3" />
+                            <span>Tải trailer từ máy</span>
+                          </span>
                         )}
                       </label>
                       <input
@@ -4019,8 +4078,8 @@ function AdminPage() {
           <div className="bg-[#181824] border border-zinc-700/80 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl">
             <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-red-600/20 border border-red-500/30 flex items-center justify-center text-red-500 font-bold text-lg">
-                  🏷️
+                <div className="w-10 h-10 rounded-2xl bg-red-600/20 border border-red-500/30 flex items-center justify-center text-red-500">
+                  <Tag className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-white">
@@ -4107,8 +4166,8 @@ function AdminPage() {
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 font-bold text-lg">
-                  👤
+                <div className="w-10 h-10 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                  <User className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-white">
@@ -4208,7 +4267,7 @@ function AdminPage() {
                         : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
                     }`}
                   >
-                    <span className="text-lg">👤</span>
+                    <User className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
                     <div>
                       <p className="font-bold text-xs">USER</p>
                       <p className="text-[10px] text-zinc-400 mt-0.5">Thành viên thông thường</p>
@@ -4224,7 +4283,7 @@ function AdminPage() {
                         : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
                     }`}
                   >
-                    <span className="text-lg">👑</span>
+                    <Shield className="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0" />
                     <div>
                       <p className="font-bold text-xs">ADMIN</p>
                       <p className="text-[10px] text-zinc-400 mt-0.5">Toàn quyền quản trị</p>
@@ -4271,8 +4330,8 @@ function AdminPage() {
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl">
-                  🎞
+                <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                  <Tv className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -4323,20 +4382,20 @@ function AdminPage() {
                 className="text-xs bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-xl font-semibold flex items-center gap-1.5 transition-all"
               >
                 <span>Xem trên Web</span>
-                <span>↗</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
             {/* Alert thông báo */}
             {episodeError && (
               <div className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-xs flex items-center gap-2">
-                <span>⚠️</span>
+                <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                 <span>{episodeError}</span>
               </div>
             )}
             {episodeSuccess && (
               <div className="mt-4 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400 text-xs flex items-center gap-2">
-                <span>✅</span>
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
                 <span>{episodeSuccess}</span>
               </div>
             )}
@@ -4344,7 +4403,8 @@ function AdminPage() {
             {/* Form thêm tập mới */}
             <form onSubmit={handleAddEpisode} className="mt-5 p-4 bg-zinc-900/60 border border-zinc-800 rounded-2xl">
               <h4 className="text-xs font-bold text-zinc-300 uppercase tracking-wider mb-3 flex items-center gap-2">
-                <span>➕ Thêm tập phim mới</span>
+                <Plus className="w-3.5 h-3.5 text-amber-400" />
+                <span>Thêm tập phim mới</span>
               </h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -4383,9 +4443,10 @@ function AdminPage() {
                           <span>Đang tải lên...</span>
                         </>
                       ) : (
-                        <>
-                          <span>📁 Tải video từ máy</span>
-                        </>
+                        <span className="inline-flex items-center gap-1">
+                          <Upload className="w-3 h-3" />
+                          <span>Tải video từ máy</span>
+                        </span>
                       )}
                     </label>
                     <input
@@ -4496,8 +4557,9 @@ function AdminPage() {
                   <span>Đang tải danh sách tập...</span>
                 </div>
               ) : movieEpisodes.length === 0 ? (
-                <div className="py-8 text-center bg-zinc-900/40 border border-zinc-800 rounded-2xl text-zinc-500 text-xs">
-                  🎬 Chưa có tập phim nào. Hãy thêm tập ở form phía trên!
+                <div className="py-8 text-center bg-zinc-900/40 border border-zinc-800 rounded-2xl text-zinc-500 text-xs flex flex-col items-center gap-2">
+                  <Tv className="w-6 h-6 text-zinc-600" />
+                  <span>Chưa có tập phim nào. Hãy thêm tập ở form phía trên!</span>
                 </div>
               ) : (
                 <div className="max-h-60 overflow-y-auto space-y-2 pr-1 custom-scrollbar">

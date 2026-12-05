@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { X, Shield, User, Lock, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { API_BASE_URL } from "../config/api";
 
 /**
@@ -80,7 +81,7 @@ export function ProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
 
       const updated = res.data.user;
       setUserProfile((prev) => ({ ...prev, ...updated }));
-      setProfileSuccess("🎉 Cập nhật tên hiển thị thành công!");
+      setProfileSuccess("Cập nhật tên hiển thị thành công!");
 
       // Lưu lại vào localStorage và callback lên component cha
       const savedUser = JSON.parse(localStorage.getItem("user") || "{}");
@@ -130,7 +131,7 @@ export function ProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
         { headers: { Authorization: token } }
       );
 
-      setPasswordSuccess("✅ " + res.data.message);
+      setPasswordSuccess(res.data.message);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
@@ -160,7 +161,7 @@ export function ProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
           onClick={onClose}
           className="absolute top-5 right-5 p-2 text-zinc-400 hover:text-white rounded-xl hover:bg-zinc-800 transition-colors"
         >
-          ✕
+          <X className="w-4 h-4" />
         </button>
 
         {/* Header: Avatar & Tên tóm tắt */}
@@ -174,13 +175,23 @@ export function ProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
                 {displayName}
               </h3>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                className={`text-[10px] px-2 py-0.5 rounded-full font-bold inline-flex items-center gap-1 ${
                   userRole === "ADMIN"
                     ? "bg-amber-500/20 text-amber-400 border border-amber-500/40"
                     : "bg-blue-500/20 text-blue-400 border border-blue-500/40"
                 }`}
               >
-                {userRole === "ADMIN" ? "👑 QUẢN TRỊ" : "👤 THÀNH VIÊN"}
+                {userRole === "ADMIN" ? (
+                  <>
+                    <Shield className="w-3 h-3" />
+                    <span>QUẢN TRỊ</span>
+                  </>
+                ) : (
+                  <>
+                    <User className="w-3 h-3" />
+                    <span>THÀNH VIÊN</span>
+                  </>
+                )}
               </span>
             </div>
             <p className="text-xs text-zinc-400 mt-0.5">{userEmail}</p>
@@ -198,7 +209,8 @@ export function ProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            <span>👤 Hồ sơ cá nhân</span>
+            <User className="w-3.5 h-3.5" />
+            <span>Hồ sơ cá nhân</span>
           </button>
           <button
             type="button"
@@ -209,7 +221,8 @@ export function ProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            <span>🔒 Đổi mật khẩu</span>
+            <Lock className="w-3.5 h-3.5" />
+            <span>Đổi mật khẩu</span>
           </button>
         </div>
 
@@ -219,13 +232,15 @@ export function ProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
         {activeTab === "profile" && (
           <form onSubmit={handleUpdateProfile} className="mt-5 space-y-4">
             {profileError && (
-              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-xs">
-                ⚠️ {profileError}
+              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-xs flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                <span>{profileError}</span>
               </div>
             )}
             {profileSuccess && (
-              <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400 text-xs">
-                {profileSuccess}
+              <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                <span>{profileSuccess}</span>
               </div>
             )}
 
@@ -288,13 +303,15 @@ export function ProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
         {activeTab === "password" && (
           <form onSubmit={handleChangePassword} className="mt-5 space-y-3.5">
             {passwordError && (
-              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-xs">
-                ⚠️ {passwordError}
+              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-xs flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                <span>{passwordError}</span>
               </div>
             )}
             {passwordSuccess && (
-              <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400 text-xs">
-                {passwordSuccess}
+              <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                <span>{passwordSuccess}</span>
               </div>
             )}
 

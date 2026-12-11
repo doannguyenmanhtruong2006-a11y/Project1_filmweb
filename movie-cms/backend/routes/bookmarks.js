@@ -1,7 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
+const prisma = require("../lib/prisma");
 
 // Gọi middleware xác thực JWT
 const { verifyToken } = require("../middleware/auth");
@@ -268,6 +267,11 @@ router.post("/bookmarks/toggle/:movieId", verifyToken, async (req, res) => {
 router.get("/users/:id/bookmarks", verifyToken, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
+
+    // Chỉ chủ tài khoản hoặc ADMIN mới xem được danh sách yêu thích
+    if (req.user.userId !== userId && req.user.role !== "ADMIN") {
+      return res.status(403).json({ error: "Bạn không có quyền xem danh sách yêu thích của người khác!" });
+    }
 
     const userBookmarks = await prisma.bookmarks.findMany({
       where: {

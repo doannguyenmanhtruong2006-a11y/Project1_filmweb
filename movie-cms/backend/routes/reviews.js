@@ -1,7 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
+const prisma = require("../lib/prisma");
 const { verifyToken } = require("../middleware/auth");
 
 // 1. Lấy danh sách bình luận & đánh giá của 1 bộ phim (Public)
@@ -61,7 +60,7 @@ router.post("/movies/:id/reviews", verifyToken, async (req, res) => {
 
     // Kiểm tra xem phim có tồn tại không
     const movie = await prisma.movies.findUnique({ where: { id: movieId } });
-    if (!movie) {
+    if (!movie || movie.is_deleted) {
       return res.status(404).json({ error: "Không tìm thấy phim!" });
     }
 

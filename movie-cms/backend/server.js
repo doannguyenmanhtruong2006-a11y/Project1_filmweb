@@ -1,4 +1,10 @@
 require("dotenv").config();
+
+// Kiểm tra biến môi trường bắt buộc trước khi khởi động
+if (!process.env.JWT_SECRET) {
+  console.error("❌ Thiếu biến môi trường JWT_SECRET trong file .env. Xem mẫu trong .env.example");
+  process.exit(1);
+}
 const express = require("express");
 const cors = require("cors");
 const path = require("path");

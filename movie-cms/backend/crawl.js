@@ -1,8 +1,13 @@
+require("dotenv").config();
 const { PrismaClient } = require("@prisma/client");
 const axios = require("axios");
 
 const prisma = new PrismaClient();
-const TMDB_API_KEY = "bf1b591e44900730133654df4682fd2e";
+const TMDB_API_KEY = process.env.TMDB_API_KEY;
+if (!TMDB_API_KEY) {
+    console.error("❌ Thiếu TMDB_API_KEY trong file .env");
+    process.exit(1);
+}
 const BASE_URL = "https://api.themoviedb.org/3";
 
 async function crawlData() {

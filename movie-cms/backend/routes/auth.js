@@ -2,10 +2,8 @@ const express = require("express");
 const router = express.Router(); // Dùng Router thay cho app
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const { PrismaClient } = require("@prisma/client");
-
-const prisma = new PrismaClient();
-const JWT_SECRET = process.env.JWT_SECRET || "CHIA_KHOA_BI_MAT";
+const prisma = require("../lib/prisma");
+const { JWT_SECRET } = require("../middleware/auth");
 
 // API: Đăng ký tài khoản mới
 router.post("/register", async (req, res) => {

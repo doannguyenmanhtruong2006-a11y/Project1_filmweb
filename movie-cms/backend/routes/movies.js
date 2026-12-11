@@ -1,7 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
+const prisma = require("../lib/prisma");
 
 // Gọi 2 bác bảo vệ từ bốt gác vào
 const { verifyToken, verifyAdmin } = require("../middleware/auth");
@@ -108,6 +107,15 @@ router.post("/movies/:id/view", async (req, res) => {
     const movieId = parseInt(req.params.id);
     if (isNaN(movieId)) {
       return res.status(400).json({ error: "ID phim không hợp lệ" });
+    }
+
+    // Không tăng lượt xem cho phim không tồn tại hoặc đã vào thùng rác
+    const existing = await prisma.movies.findUnique({
+      where: { id: movieId },
+      select: { is_deleted: true },
+    });
+    if (!existing || existing.is_deleted) {
+      return res.status(404).json({ error: "Không tìm thấy phim" });
     }
 
     const updatedMovie = await prisma.movies.update({

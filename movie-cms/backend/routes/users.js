@@ -1,8 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const bcrypt = require("bcryptjs");
-const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
+const prisma = require("../lib/prisma");
 
 // Bảo vệ phân quyền: Chỉ Admin mới được truy cập các API này
 const { verifyToken, verifyAdmin } = require("../middleware/auth");
@@ -150,9 +149,9 @@ router.put("/users/change-password", verifyToken, async (req, res) => {
       });
     }
 
-    if (newPassword.length < 3) {
+    if (typeof newPassword !== "string" || newPassword.length < 6) {
       return res.status(400).json({
-        error: "Mật khẩu mới phải có ít nhất 3 ký tự!",
+        error: "Mật khẩu mới phải có ít nhất 6 ký tự!",
       });
     }
 

@@ -7,7 +7,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 // Tải theo nhu cầu (code-splitting): người xem ở trang chủ không phải tải
 // code trang Admin và trình phát Video.js ngay từ đầu
 const MovieDetail = lazy(() => import('./pages/MovieDetail'));
-const AdminPage = lazy(() => import('./pages/AdminPage'));
+const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 
 function PageLoader() {

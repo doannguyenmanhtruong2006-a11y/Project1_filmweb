@@ -1,4 +1,4 @@
-# 🎬 FILMWEB - NỀN TẢNG XEM PHIM TRỰC TUYẾN & QUẢN TRỊ NỘI DUNG (CMS)
+#  FILMWEB - NỀN TẢNG XEM PHIM TRỰC TUYẾN & QUẢN TRỊ NỘI DUNG (CMS)
 
 > **Học phần:** IT3150 - Project 1  
 > **Trường:** Đại học Bách Khoa Hà Nội (HUST)  
@@ -7,13 +7,13 @@
 
 ---
 
-## 📌 1. GIỚI THIỆU ĐỀ TÀI
+##  1. GIỚI THIỆU ĐỀ TÀI
 
 **FILMWEB** là ứng dụng web toàn diện phục vụ nhu cầu xem phim trực tuyến của khán giả và quản trị nội dung (CMS) dành cho quản trị viên. Dự án được thiết kế và xây dựng theo chuẩn mô hình kiến trúc phân tầng 3 lớp (3-Tier Architecture), giao diện mang phong cách Dark Cinema hiện đại lấy cảm hứng từ Netflix, hỗ trợ đa nền tảng và tối ưu hóa trải nghiệm truyền phát video.
 
 ---
 
-## 🛠️ 2. KIẾN TRÚC & CÔNG NGHỆ ÁP DỤNG
+##  2. KIẾN TRÚC & CÔNG NGHỆ ÁP DỤNG
 
 | Tầng hệ thống | Công nghệ | Chi tiết sử dụng |
 | :--- | :--- | :--- |
@@ -27,9 +27,9 @@
 
 ---
 
-## 🌟 3. CÁC TÍNH NĂNG NỔI BẬT
+##  3. CÁC TÍNH NĂNG NỔI BẬT
 
-### 👥 Phía Khán giả & Người dùng (Client Portal)
+###  Phía Khán giả & Người dùng (Client Portal)
 - **Trang chủ Điện ảnh:** Banner trình chiếu Slideshow tự động đổi phim nổi bật mỗi 4 giây.
 - **Tiếp tục xem (Continue Watching):** Tự động ghi nhớ thời điểm đang xem dở (giây, phút, tập phim) và hiển thị thanh tiến độ `%` phong cách Netflix ngay ngoài trang chủ.
 - **Tìm kiếm tức thì & Bộ lọc đa tiêu chí:** Live Search hỗ trợ tiếng Việt không dấu (tên phim, đạo diễn, quốc gia, năm, thể loại) kèm dropdown gợi ý nhanh ngay trên Navbar; lọc theo Thể loại, Năm phát hành và Sắp xếp.
@@ -38,7 +38,7 @@
 - **Đánh giá & Bình luận (Reviews):** Chấm điểm 1–5 sao, để lại nhận xét và xem điểm đánh giá trung bình từ cộng đồng.
 - **Hồ sơ cá nhân:** Xem thông tin, chỉnh sửa tên hiển thị và tự đổi mật khẩu tài khoản.
 
-### 👑 Phía Quản trị viên (Admin CMS)
+###  Phía Quản trị viên (Admin CMS)
 - **Bảng điều khiển (Dashboard):** 6 thẻ chỉ số thời gian thực (KPIs), biểu đồ phân bổ thể loại phim, bảng kiểm tra trạng thái hạ tầng (Server, DB, Prisma, Video Engine), Top 5 phim xem nhiều nhất, Top 5 phim điểm cao nhất và các đánh giá mới nhất.
 - **Quản lý Phim, Trailer & Upload Media từ máy:** Thêm mới, chỉnh sửa thông tin phim, tải lên trực tiếp file Poster (tối đa 20MB) và file Video/Trailer từ máy tính (tối đa 2GB) hoặc gắn link MP4/HLS/YouTube.
 - **Quản lý Thể loại:** CRUD danh mục thể loại kèm kiểm tra trùng tên và tự động đếm số lượng phim thực tế.
@@ -47,17 +47,17 @@
 
 ---
 
-## 📚 4. TÀI LIỆU KỸ THUẬT DỰ ÁN (DOCUMENTATION)
+##  4. TÀI LIỆU KỸ THUẬT DỰ ÁN (DOCUMENTATION)
 
 Toàn bộ tài liệu phân tích thiết kế và đặc tả kỹ thuật được quản lý chi tiết trong thư mục [`/docs`](docs/):
 
-- 📐 **[Tài liệu Phân tích & Thiết kế hệ thống (SYSTEM_DESIGN.md)](docs/SYSTEM_DESIGN.md):** Kiến trúc 3 tầng, Sơ đồ Use Case, Biểu đồ ERD dữ liệu quan hệ, Bảng từ điển dữ liệu (Data Dictionary) và 4 giải pháp kỹ thuật cốt lõi.
-- 🔌 **[Tài liệu Đặc tả API RESTful (API_SPECIFICATION.md)](docs/API_SPECIFICATION.md):** Đặc tả chi tiết 25+ Endpoints, phương thức HTTP, Headers, Body mẫu và Response JSON.
-- 🧪 **[Bộ sưu tập kiểm thử Postman (filmweb_postman_collection.json)](docs/filmweb_postman_collection.json):** Tích hợp sẵn biến môi trường và script tự động lưu Token để import và kiểm thử toàn bộ API trên Postman.
+-  **[Tài liệu Phân tích & Thiết kế hệ thống (SYSTEM_DESIGN.md)](docs/SYSTEM_DESIGN.md):** Kiến trúc 3 tầng, Sơ đồ Use Case, Biểu đồ ERD dữ liệu quan hệ, Bảng từ điển dữ liệu (Data Dictionary) và 4 giải pháp kỹ thuật cốt lõi.
+-  **[Tài liệu Đặc tả API RESTful (API_SPECIFICATION.md)](docs/API_SPECIFICATION.md):** Đặc tả chi tiết 25+ Endpoints, phương thức HTTP, Headers, Body mẫu và Response JSON.
+-  **[Bộ sưu tập kiểm thử Postman (filmweb_postman_collection.json)](docs/filmweb_postman_collection.json):** Tích hợp sẵn biến môi trường và script tự động lưu Token để import và kiểm thử toàn bộ API trên Postman.
 
 ---
 
-## 🚀 5. HƯỚNG DẪN CÀI ĐẶT & KHỞI CHẠY (LOCAL SETUP)
+##  5. HƯỚNG DẪN CÀI ĐẶT & KHỞI CHẠY (LOCAL SETUP)
 
 ### Yêu cầu tiên quyết:
 - [Node.js](https://nodejs.org/) (phiên bản `>= 18.x`)
@@ -102,7 +102,7 @@ npm run dev
 
 ---
 
-## 🔑 6. TÀI KHOẢN TRẢI NGHIỆM DEMO (TEST ACCOUNTS)
+##  6. TÀI KHOẢN TRẢI NGHIỆM DEMO (TEST ACCOUNTS)
 
 | Vai trò | Email | Mật khẩu | Mục đích sử dụng |
 | :--- | :--- | :---: | :--- |
@@ -111,7 +111,7 @@ npm run dev
 
 ---
 
-## 🗓️ 7. LỘ TRÌNH ĐỒ ÁN 8 TUẦN (WORKFLOW IT3150 HUST)
+##  7. LỘ TRÌNH ĐỒ ÁN 8 TUẦN (WORKFLOW IT3150 HUST)
 
 - [x] **Tuần 1 - 2 (Phase 1):** Xác định Scope, Chọn Tech Stack, Thiết kế ERD Database.
 - [x] **Tuần 3 - 4 (Phase 2):** Database Migrations, API RESTful CRUD, Xác thực JWT, Crawl dữ liệu mẫu.

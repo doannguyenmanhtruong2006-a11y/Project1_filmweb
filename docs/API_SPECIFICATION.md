@@ -2,7 +2,7 @@
 
 > **Học phần:** IT3150 - Project 1 (Hệ thống Quản lý Danh mục & Phát trực tuyến Phim)  
 > **Đại học:** Đại học Bách Khoa Hà Nội (HUST)  
-> **Phiên bản:** 1.4.0  
+> **Phiên bản:** 1.5.0 (xem [Lịch sử thay đổi](#lịch-sử-thay-đổi) ở cuối tài liệu)  
 > **Base URL:** `http://localhost:5000` (hoặc biến môi trường `VITE_API_URL` khi deploy)  
 > **Định dạng dữ liệu:** `application/json` (riêng Upload file dùng `multipart/form-data`)  
 > **Cơ chế xác thực:** JSON Web Token (JWT) qua Header `Authorization: Bearer <token>` hoặc `<token>`
@@ -27,14 +27,14 @@
 
 ### 1.1. Phân quyền truy cập (Authorization Levels)
 * **Public:** Mọi người dùng đều có thể truy cập mà không cần đăng nhập.
-* **User:** Bắt buộc đăng nhập, gửi kèm JWT Token hợp lệ trong Header `Authorization`.
-* **Admin:** Bắt buộc có JWT Token và trường `role` trong payload phải là `"ADMIN"`.
+* **User:** Bắt buộc đăng nhập, gửi kèm JWT Token hợp lệ trong Header `Authorization`. Ở mỗi request, Backend đọc lại tài khoản trong Database: tài khoản đã bị chuyển vào thùng rác sẽ bị từ chối dù token còn hạn.
+* **Admin:** Bắt buộc có JWT Token và tài khoản phải có `role = "ADMIN"` **trong Database tại thời điểm gọi API** (không dựa vào `role` ghi trong token — Admin bị hạ quyền sẽ mất quyền ngay lập tức).
 
 ### 1.2. Mã phản hồi HTTP (HTTP Status Codes)
 * `200 OK`: Yêu cầu thực hiện thành công.
 * `201 Created`: Tạo tài nguyên mới thành công.
 * `400 Bad Request`: Dữ liệu gửi lên không hợp lệ hoặc thiếu trường bắt buộc.
-* `401 Unauthorized`: Chưa đăng nhập hoặc Token hết hạn / không hợp lệ.
+* `401 Unauthorized`: Chưa đăng nhập, Token hết hạn / không hợp lệ, hoặc tài khoản đã bị khóa (chuyển vào thùng rác). Frontend tự đăng xuất và chuyển về trang Đăng nhập khi nhận mã này.
 * `403 Forbidden`: Không có quyền hạn thực hiện (ví dụ: User gọi API của Admin).
 * `404 Not Found`: Không tìm thấy tài nguyên theo ID yêu cầu.
 * `500 Internal Server Error`: Lỗi phát sinh từ máy chủ Backend.
@@ -119,7 +119,7 @@
     "email": "truong@gmail.com",
     "role": "ADMIN",
     "created_at": "2026-10-25T08:00:00.000Z",
-    "total_bookmarks": 5
+    "bookmarks_count": 5
   }
   ```
 
@@ -155,10 +155,12 @@
 * **Request Body (JSON):**
   ```json
   {
-    "oldPassword": "oldpass123",
+    "currentPassword": "oldpass123",
     "newPassword": "newpass456"
   }
   ```
+* **Ràng buộc:** `newPassword` tối thiểu **6 ký tự** (giống khi đăng ký).
+* **Response Thất bại (`400 Bad Request`):** Thiếu trường, mật khẩu mới quá ngắn, hoặc `"Mật khẩu hiện tại không chính xác!"`.
 * **Response Thành công (`200 OK`):**
   ```json
   {
@@ -212,11 +214,11 @@
 * **Response Thành công (`200 OK`):**
   ```json
   {
-    "message": "Cập nhật lượt xem thành công!",
-    "movieId": 11,
+    "message": "Đã tăng lượt xem cho phim \"Dune: Hành Tinh Cát 2\"!",
     "view_count": 16
   }
   ```
+* **Response Thất bại (`404 Not Found`):** Phim không tồn tại hoặc đã nằm trong Thùng rác (không tăng lượt xem).
 
 ---
 
@@ -363,7 +365,8 @@
 ### 5.2. Tạo tài khoản mới bởi Admin
 * **Endpoint:** `POST /users`
 * **Quyền hạn:** `Admin` (Cần Token Admin)
-* **Request Body:** `{ "username": "Mod", "email": "mod@gmail.com", "password": "123", "role": "ADMIN" }`
+* **Request Body:** `{ "username": "Mod", "email": "mod@gmail.com", "password": "123456", "role": "ADMIN" }`
+* **Ràng buộc:** `password` tối thiểu **6 ký tự**; email không được trùng tài khoản đã có.
 
 ### 5.3. Cập nhật vai trò / thông tin người dùng
 * **Endpoint:** `PUT /users/:id`
@@ -407,6 +410,13 @@
 * **Endpoint:** `GET /bookmarks`
 * **Quyền hạn:** `User / Admin` (Cần Token)
 * **Response Thành công (`200 OK`):** Danh sách các bookmark kèm đầy đủ thông tin chi tiết của bộ phim (`m.title`, `m.thumbnail_url`, `m.imdb_score`...).
+
+---
+
+### 6.4. Xem danh sách yêu thích theo ID người dùng (endpoint cũ, giữ để tương thích)
+* **Endpoint:** `GET /users/:id/bookmarks`
+* **Quyền hạn:** **Chủ tài khoản** (`:id` trùng với người đang đăng nhập) hoặc `Admin`
+* **Response Thất bại (`403 Forbidden`):** `{ "error": "Bạn không có quyền xem danh sách yêu thích của người khác!" }`
 
 ---
 
@@ -462,6 +472,8 @@
     }
   }
   ```
+* **Response Thất bại:** `400` nếu `rating` ngoài khoảng 1–5; `404` nếu phim không tồn tại hoặc đã nằm trong Thùng rác.
+* *(Mỗi người dùng chỉ có 1 đánh giá cho mỗi phim — gửi lại sẽ cập nhật đánh giá cũ.)*
 
 ---
 
@@ -567,3 +579,15 @@
     "url": "http://localhost:5000/uploads/1795512150000_poster.jpg"
   }
   ```
+
+---
+
+## LỊCH SỬ THAY ĐỔI
+
+### 1.5.0 (Tuần 8)
+* **Bảo mật:** `JWT_SECRET` bắt buộc khai báo trong `.env` (server không khởi động nếu thiếu). Mỗi request đọc lại tài khoản trong Database: tài khoản bị khóa nhận `401`, quyền Admin lấy theo Database.
+* `GET /users/:id/bookmarks`: chỉ chủ tài khoản hoặc Admin được xem (trước đây mọi người dùng đăng nhập đều xem được).
+* `PUT /users/change-password`: mật khẩu mới tối thiểu 6 ký tự (trước đây 3).
+* `POST /movies/:id/view` và `POST /movies/:id/reviews`: trả `404` với phim đã nằm trong Thùng rác.
+* Sửa tài liệu cho khớp mã nguồn: trường `currentPassword` (không phải `oldPassword`), `bookmarks_count` trong `GET /users/me`, nội dung phản hồi của `POST /movies/:id/view`.
+

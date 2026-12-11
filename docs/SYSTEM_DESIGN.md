@@ -22,6 +22,44 @@ graph TD
     DB -- "PostgreSQL Records / Tables" --> Server
 ```
 
+### 1.1. Tổ chức mã nguồn theo tầng
+
+**Tầng Backend (`movie-cms/backend`)**
+- `server.js`: khởi động Express, kiểm tra biến môi trường bắt buộc (`JWT_SECRET`), gắn 9 nhóm router.
+- `routes/`: mỗi nhóm nghiệp vụ một file (`auth`, `movies`, `genres`, `episodes`, `bookmarks`, `reviews`, `users`, `dashboard`, `upload`).
+- `middleware/auth.js`: `verifyToken` và `verifyAdmin` dùng chung cho mọi router.
+- `lib/prisma.js`: **một** `PrismaClient` dùng chung toàn server (tránh mở quá nhiều kết nối tới PostgreSQL).
+
+**Tầng Frontend (`movie-cms/frontend/src`)**
+- `pages/`: các trang chính (Trang chủ, Chi tiết phim, Đăng nhập, 404) và thư mục `pages/admin/` cho trang quản trị.
+- `config/http.js`: bộ chặn (interceptor) Axios dùng chung — tự đăng xuất khi Backend trả về `401`.
+- `components/`, `hooks/`, `utils/`: thành phần giao diện và logic dùng lại (VideoPlayer, ProtectedRoute, `useScrolled`, `getYouTubeId`).
+
+Trang quản trị được chia theo chức năng thay vì dồn vào một file:
+
+```mermaid
+graph TD
+    AP["AdminPage<br>(khung trang + chọn màn hình)"]
+    UD["useAdminData<br>(dữ liệu dùng chung + fetchData)"]
+    API["adminApi<br>(ghép Base URL + gắn token)"]
+    SB["AdminSidebar"]
+    V1["DashboardView"]
+    V2["MoviesView<br>+ EpisodesModal"]
+    V3["GenresView<br>+ GenreFormModal"]
+    V4["UsersView<br>+ UserFormModal"]
+    V5["TrashView<br>(3 tab Phim / Thể loại / Người dùng)"]
+    MF["MovieFormModal<br>(dùng chung cho Dashboard & Movies)"]
+
+    AP --> UD
+    AP --> SB
+    AP --> V1 & V2 & V3 & V4 & V5
+    AP --> MF
+    UD --> API
+    V2 & V3 & V4 & V5 & MF --> API
+```
+
+Mỗi màn hình tự quản lý trạng thái riêng của nó (ô tìm kiếm, phân trang, modal đang mở); chỉ danh sách dữ liệu dùng chung nằm trong `useAdminData`.
+
 ---
 
 ## 2. PHÂN TÍCH YÊU CẦU & BIỂU ĐỒ USE CASE (USE CASE DIAGRAM)
@@ -106,7 +144,7 @@ erDiagram
 
     GENRES {
         int id PK
-        string name UK
+        string name "không trùng (kiểm tra ở Backend)"
         boolean is_deleted
         datetime deleted_at
     }
@@ -176,7 +214,7 @@ erDiagram
 | Tên cột | Kiểu dữ liệu | Khóa | Cho phép Null | Ý nghĩa |
 | :--- | :--- | :---: | :---: | :--- |
 | `id` | `INT` (Auto Increment) | **PK** | No | Mã thể loại |
-| `name` | `VARCHAR(255)` | **UK** | No | Tên thể loại (Hành Động, Kinh Dị, v.v.) |
+| `name` | `VARCHAR(255)` | | No | Tên thể loại (Hành Động, Kinh Dị, v.v.). Không cho phép trùng tên — Backend kiểm tra không phân biệt hoa/thường trước khi thêm/sửa |
 | `is_deleted` | `BOOLEAN` | | Yes | Trạng thái xóa mềm |
 | `deleted_at` | `TIMESTAMP` | | Yes | Thời điểm xóa mềm |
 
@@ -217,6 +255,10 @@ erDiagram
 1. **Bảo mật và Phân quyền JWT (JSON Web Token):**
    - Mật khẩu lưu trữ trong database được mã hóa một chiều qua thuật toán **Bcrypt** với salt round = 10, đảm bảo chống rò rỉ dữ liệu ngay cả khi cơ sở dữ liệu bị lộ.
    - Khi đăng nhập thành công, Server cấp Token ký bằng chữ ký số `HMAC-SHA256` có thời hạn 7 ngày. Mọi yêu cầu nhạy cảm đều đi qua 2 Middleware: `verifyToken` (xác thực tính hợp lệ) và `verifyAdmin` (kiểm tra quyền hạn Quản trị).
+   - Khóa ký `JWT_SECRET` **bắt buộc** khai báo trong `.env`; nếu thiếu, server dừng ngay khi khởi động (không dùng giá trị mặc định — tránh việc ai biết giá trị mặc định cũng tự tạo được token ADMIN). Các khóa bên thứ ba (TMDB API Key) cũng được đưa ra `.env`, không ghi cứng trong mã nguồn.
+   - **Thu hồi quyền tức thì:** ở mỗi request, `verifyToken` đọc lại tài khoản trong Database. Tài khoản đã bị chuyển vào thùng rác bị từ chối ngay (`401`), và quyền `ADMIN`/`USER` luôn lấy theo Database chứ không theo nội dung token — Admin bị hạ quyền sẽ mất quyền ngay, không phải chờ token 7 ngày hết hạn.
+   - **Kiểm soát truy cập theo chủ sở hữu:** danh sách phim yêu thích `GET /users/:id/bookmarks` chỉ chủ tài khoản hoặc Admin được xem; bình luận chỉ tác giả hoặc Admin được xóa.
+   - **Phía Frontend:** một bộ chặn Axios dùng chung (`config/http.js`) bắt mọi phản hồi `401` của request có gửi token, tự xóa phiên cũ và chuyển về trang Đăng nhập kèm thông báo "Phiên đăng nhập đã hết hạn hoặc tài khoản đã bị khóa".
 
 2. **Cơ chế Xóa mềm (Soft Delete & Trash Bin):**
    - Áp dụng cho cả 3 bảng chính: `movies`, `genres`, `users`.
@@ -234,3 +276,12 @@ erDiagram
 5. **Tải lên & Phục vụ Media trực tiếp từ máy chủ (Multer + Static Streaming):**
    - Tích hợp `multer` cho phép Quản trị viên tải trực tiếp file video phim/trailer (tối đa 2GB) vào `public/videos/` và ảnh poster (tối đa 20MB) vào `public/uploads/`.
    - Express Static Serving tự động hỗ trợ HTTP Range Requests (`206 Partial Content`) giúp người xem tua nhanh video cục bộ mượt mà.
+
+6. **Tối ưu hiệu năng tải trang (Code-splitting):**
+   - Trang Quản trị, trang Xem phim (kèm thư viện Video.js) và trang Đăng nhập được tải theo nhu cầu bằng `React.lazy` + `Suspense`.
+   - Người xem vào Trang chủ chỉ phải tải khoảng **370 KB** JavaScript thay vì **1.28 MB** như trước; code quản trị và trình phát video chỉ tải khi mở đúng trang đó.
+
+7. **Chất lượng mã nguồn:**
+   - Frontend đạt **0 lỗi ESLint** (bao gồm bộ luật `react-hooks`): không gọi `setState` đồng bộ trong `useEffect`, khai báo đầy đủ dependency, tránh lỗi "giá trị cũ" (stale closure) trong các sự kiện của Video.js.
+   - Trang Quản trị được tách từ một file hơn 4.600 dòng thành các component theo chức năng (xem mục 1.1); logic tìm kiếm / chọn nhiều dòng / phân trang của 3 tab Thùng rác dùng chung một hook `useTrashTable`.
+

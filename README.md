@@ -2,7 +2,7 @@
 
 > **Học phần:** IT3150 - Project 1  
 > **Trường:** Đại học Bách Khoa Hà Nội (HUST)  
-> **Tiến độ:** Tuần 7/8 (Hoàn thiện Core Features, Tinh chỉnh Pre-Deployment & Tài liệu kỹ thuật)  
+> **Tiến độ:** Tuần 8/8 (Hoàn thiện Core Features, Gia cố bảo mật, Tái cấu trúc mã nguồn & Tài liệu kỹ thuật)  
 > **Công nghệ chính:** React 19, Vite, Tailwind CSS, Lucide Icons, Video.js, Node.js (Express + Multer), Prisma ORM, PostgreSQL
 
 ---
@@ -21,7 +21,7 @@
 | **Styling & Icons** | Tailwind CSS + Lucide | Dark Cinema theme (`#141414`), icon SVG đơn sắc tối giản, responsive đa màn hình |
 | **Media Player** | Video.js v8.24 + YouTube | Hỗ trợ phát MP4 nội bộ, HLS (`.m3u8`), YouTube Stream, chọn chất lượng (`1080p/720p/480p/Auto`), Cinema Mode |
 | **Backend** | Node.js + Express + Multer | RESTful APIs, middleware JWT, tải lên & phục vụ trực tiếp Video (tối đa 2GB) và Poster |
-| **Bảo mật & Auth**| JWT + Bcrypt | Mã hóa mật khẩu 60 ký tự, phân quyền nghiêm ngặt `ADMIN` và `USER` |
+| **Bảo mật & Auth**| JWT + Bcrypt | Mã hóa mật khẩu 60 ký tự, phân quyền `ADMIN` / `USER` kiểm tra lại trong Database ở mỗi request, tự đăng xuất khi phiên hết hạn |
 | **Database & ORM**| PostgreSQL + Prisma | Hệ quản trị CSDL quan hệ, truy vấn Type-safe qua Prisma Client |
 | **Lưu trữ cục bộ** | LocalStorage API | Lưu tiến trình xem dở (Continue Watching) không tốn tài nguyên DB |
 
@@ -37,6 +37,7 @@
 - **Yêu thích (Bookmarks):** Lưu/Bỏ lưu phim vào danh sách yêu thích cá nhân với 1 click.
 - **Đánh giá & Bình luận (Reviews):** Chấm điểm 1–5 sao, để lại nhận xét và xem điểm đánh giá trung bình từ cộng đồng.
 - **Hồ sơ cá nhân:** Xem thông tin, chỉnh sửa tên hiển thị và tự đổi mật khẩu tài khoản.
+- **Phiên đăng nhập an toàn:** Khi token hết hạn hoặc tài khoản bị Admin khóa, hệ thống tự đăng xuất và đưa về trang Đăng nhập kèm thông báo.
 
 ###  Phía Quản trị viên (Admin CMS)
 - **Bảng điều khiển (Dashboard):** 6 thẻ chỉ số thời gian thực (KPIs), biểu đồ phân bổ thể loại phim, bảng kiểm tra trạng thái hạ tầng (Server, DB, Prisma, Video Engine), Top 5 phim xem nhiều nhất, Top 5 phim điểm cao nhất và các đánh giá mới nhất.
@@ -57,7 +58,39 @@ Toàn bộ tài liệu phân tích thiết kế và đặc tả kỹ thuật đ�
 
 ---
 
-##  5. HƯỚNG DẪN CÀI ĐẶT & KHỞI CHẠY (LOCAL SETUP)
+##  5. CẤU TRÚC MÃ NGUỒN (PROJECT STRUCTURE)
+
+```text
+Project1_filmweb/
+├── docs/                          # Tài liệu thiết kế, đặc tả API, Postman collection
+└── movie-cms/
+    ├── backend/                   # Node.js + Express REST API
+    │   ├── server.js              # Điểm khởi động, kiểm tra biến môi trường, gắn các router
+    │   ├── lib/prisma.js          # Một PrismaClient dùng chung cho toàn bộ server
+    │   ├── middleware/auth.js     # verifyToken (JWT + kiểm tra tài khoản trong DB) & verifyAdmin
+    │   ├── routes/                # auth, movies, genres, episodes, bookmarks, reviews, users, dashboard, upload
+    │   ├── prisma/schema.prisma   # Lược đồ cơ sở dữ liệu
+    │   ├── crawl.js               # Script cào dữ liệu phim mẫu từ TMDB
+    │   └── public/                # videos/ & uploads/ (file người dùng tải lên)
+    └── frontend/                  # React 19 + Vite + Tailwind CSS
+        └── src/
+            ├── App.jsx            # Định tuyến (lazy-load trang Admin & trang Xem phim)
+            ├── config/            # api.js (VITE_API_URL), http.js (tự đăng xuất khi gặp lỗi 401)
+            ├── hooks/             # useScrolled (thanh menu đổi nền khi cuộn)
+            ├── utils/             # video.js (nhận diện link YouTube)
+            ├── components/        # VideoPlayer, ProfileModal, ProtectedRoute
+            └── pages/
+                ├── HomePage.jsx, MovieDetail.jsx, LoginPage.jsx, NotFoundPage.jsx
+                └── admin/         # Trang quản trị (CMS)
+                    ├── AdminPage.jsx       # Khung trang: sidebar + màn hình đang chọn
+                    ├── useAdminData.js     # Dữ liệu dùng chung (phim, thể loại, người dùng, thùng rác, thống kê)
+                    ├── adminApi.js         # Gọi API: tự ghép địa chỉ Backend & gắn token
+                    └── views/              # Dashboard, Movies, Genres, Users, Trash (+ các modal)
+```
+
+---
+
+##  6. HƯỚNG DẪN CÀI ĐẶT & KHỞI CHẠY (LOCAL SETUP)
 
 ### Yêu cầu tiên quyết:
 - [Node.js](https://nodejs.org/) (phiên bản `>= 18.x`)
@@ -73,7 +106,7 @@ npm install
 
 # 3. Tạo file cấu hình môi trường từ file mẫu
 cp .env.example .env
-# Chỉnh sửa file .env với thông tin tài khoản PostgreSQL của bạn
+# Chỉnh sửa file .env (xem bảng biến môi trường bên dưới)
 
 # 4. Đồng bộ Schema vào Database PostgreSQL
 npx prisma db push
@@ -82,6 +115,17 @@ npx prisma db push
 npm start
 # Backend sẽ chạy tại: http://localhost:5000 (hoặc theo biến PORT trong .env)
 ```
+
+#### Các biến môi trường của Backend (`movie-cms/backend/.env`)
+
+| Biến | Bắt buộc | Ý nghĩa |
+| :--- | :---: | :--- |
+| `DATABASE_URL` | ✅ | Chuỗi kết nối PostgreSQL, ví dụ `postgresql://postgres:password@localhost:5432/movie_db?schema=public` |
+| `JWT_SECRET` | ✅ | Khóa bí mật ký token đăng nhập. **Server sẽ không khởi động nếu thiếu.** Tạo chuỗi ngẫu nhiên bằng lệnh: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `PORT` | | Cổng chạy server (mặc định `5000`) |
+| `TMDB_API_KEY` | | Chỉ cần khi chạy script cào dữ liệu mẫu `node crawl.js` / `node fix-missing-data.js`. Lấy tại [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) |
+
+> ⚠️ File `.env` chứa thông tin bí mật và đã được đưa vào `.gitignore` — **không commit file này lên GitHub**.
 
 ### Bước 2: Cài đặt & Khởi chạy Frontend
 Mở một cửa sổ Terminal mới:
@@ -102,7 +146,7 @@ npm run dev
 
 ---
 
-##  6. TÀI KHOẢN TRẢI NGHIỆM DEMO (TEST ACCOUNTS)
+##  7. TÀI KHOẢN TRẢI NGHIỆM DEMO (TEST ACCOUNTS)
 
 | Vai trò | Email | Mật khẩu | Mục đích sử dụng |
 | :--- | :--- | :---: | :--- |
@@ -111,12 +155,13 @@ npm run dev
 
 ---
 
-##  7. LỘ TRÌNH ĐỒ ÁN 8 TUẦN (WORKFLOW IT3150 HUST)
+##  8. LỘ TRÌNH ĐỒ ÁN 8 TUẦN (WORKFLOW IT3150 HUST)
 
 - [x] **Tuần 1 - 2 (Phase 1):** Xác định Scope, Chọn Tech Stack, Thiết kế ERD Database.
 - [x] **Tuần 3 - 4 (Phase 2):** Database Migrations, API RESTful CRUD, Xác thực JWT, Crawl dữ liệu mẫu.
 - [x] **Tuần 5 - 6 (Phase 3):** Tích hợp Video Player, Bookmark, Continue Watching, Admin Dashboard, Reviews & Hoàn thành tài liệu API Spec.
 - [x] **Tuần 7 (Phase 4 - Đã xong bước chuẩn bị):** Tối ưu UI (Lucide SVG, Live Search, Quality Selector, 404), Upload Media, chuẩn hóa `VITE_API_URL` & `dotenv` sẵn sàng Deploy Cloud (Vercel + Render + Neon/Supabase).
+- [x] **Tuần 8 (Phase 4 - Gia cố & Tái cấu trúc):** Bắt buộc `JWT_SECRET`, kiểm tra lại tài khoản/quyền trong DB ở mỗi request, đưa API key ra `.env`, tự đăng xuất khi gặp lỗi 401, chặn xem bookmark của người khác; sạch ESLint, lazy-load giảm dung lượng trang chủ (~1.28 MB → ~370 KB); tách trang Admin 4.600+ dòng thành các component theo chức năng.
 - [ ] **Tuần 8 (Phase 4 - Tiếp theo):** Triển khai Cloud (nếu cần), soạn thảo Quyển Báo cáo kỹ thuật (PDF/Word), Slide bảo vệ & Video Demo.
 
 ---

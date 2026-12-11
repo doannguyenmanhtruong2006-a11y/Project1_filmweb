@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import videojs from "video.js";
 import "video.js/dist/video-js.css";
 import {
@@ -14,15 +14,7 @@ import {
   Check,
 } from "lucide-react";
 
-/**
- * Extract YouTube ID from URL if valid
- */
-export function getYouTubeId(url) {
-  if (!url) return null;
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|watch\?.+&v=)([^#&?]*).*/;
-  const match = url.match(regExp);
-  return match && match[2].length === 11 ? match[2] : null;
-}
+import { getYouTubeId } from "../utils/video";
 
 const QUALITY_OPTIONS = [
   { label: "1080p", desc: "Full HD (1920x1080)" },
@@ -55,7 +47,6 @@ export function VideoPlayer({
   const playerRef = useRef(null);
   const viewRecordedRef = useRef(false);
   const lastSaveTimeRef = useRef(0);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [loadError, setLoadError] = useState(null);
   const [resumePrompt, setResumePrompt] = useState(null);
 
@@ -159,13 +150,22 @@ export function VideoPlayer({
     }
   };
 
+  // Luôn giữ giá trị MỚI NHẤT của props/hàm để các sự kiện của Video.js dùng tới.
+  // Player chỉ được tạo 1 lần, nên nếu đọc trực tiếp props trong các handler
+  // ("ended", "timeupdate"...) sẽ bị dùng giá trị cũ từ lúc tạo player
+  // (ví dụ: hasNextEpisode/onNextEpisode của tập trước).
+  const latest = useRef({});
+  useLayoutEffect(() => {
+    latest.current = { src, poster, onViewCount, hasNextEpisode, onNextEpisode, initialTime, saveProgress };
+  });
+
   // Auto trigger view count for YouTube video
   useEffect(() => {
     if (youtubeId && !viewRecordedRef.current) {
       const timer = setTimeout(() => {
-        if (!viewRecordedRef.current && onViewCount) {
+        if (!viewRecordedRef.current && latest.current.onViewCount) {
           viewRecordedRef.current = true;
-          onViewCount();
+          latest.current.onViewCount();
         }
       }, 5000);
       return () => clearTimeout(timer);
@@ -190,7 +190,9 @@ export function VideoPlayer({
     );
     videoRef.current.appendChild(videoElement);
 
-    const initialType = getVideoType(src);
+    // Lấy src/poster lúc tạo player (các lần đổi sau do effect bên dưới xử lý)
+    const { src: initialSrc, poster: initialPoster } = latest.current;
+    const initialType = getVideoType(initialSrc);
 
     const playerOptions = {
       autoplay: false,
@@ -198,12 +200,12 @@ export function VideoPlayer({
       responsive: true,
       fluid: true,
       preload: "auto",
-      poster: poster || "",
+      poster: initialPoster || "",
       playbackRates: [0.5, 0.75, 1, 1.25, 1.5, 2],
-      sources: src
+      sources: initialSrc
         ? [
             {
-              src: src,
+              src: initialSrc,
               type: initialType,
             },
           ]
@@ -223,6 +225,7 @@ export function VideoPlayer({
     try {
       player = playerRef.current = videojs(videoElement, playerOptions, () => {
         setLoadError(null);
+        const initialTime = latest.current.initialTime;
         if (initialTime && initialTime > 5) {
           player.currentTime(initialTime);
           const mins = Math.floor(initialTime / 60);
@@ -232,10 +235,11 @@ export function VideoPlayer({
         }
       });
 
-      player.on("play", () => setIsPlaying(true));
+      // Xóa thông báo lỗi cũ mỗi khi bắt đầu tải một nguồn video mới
+      player.on("loadstart", () => setLoadError(null));
+
       player.on("pause", () => {
-        setIsPlaying(false);
-        saveProgress(player.currentTime(), player.duration());
+        latest.current.saveProgress(player.currentTime(), player.duration());
       });
 
       player.on("timeupdate", () => {
@@ -244,21 +248,19 @@ export function VideoPlayer({
 
         if (!viewRecordedRef.current && curTime >= 5) {
           viewRecordedRef.current = true;
-          if (onViewCount) {
-            onViewCount();
-          }
+          latest.current.onViewCount?.();
         }
 
         if (Math.abs(curTime - lastSaveTimeRef.current) >= 5) {
           lastSaveTimeRef.current = curTime;
-          saveProgress(curTime, dur);
+          latest.current.saveProgress(curTime, dur);
         }
       });
 
       player.on("ended", () => {
-        setIsPlaying(false);
-        if (hasNextEpisode && onNextEpisode) {
-          onNextEpisode();
+        const { hasNextEpisode: hasNext, onNextEpisode: goNext } = latest.current;
+        if (hasNext && goNext) {
+          goNext();
         }
       });
 
@@ -271,13 +273,15 @@ export function VideoPlayer({
       });
     } catch (e) {
       console.error("Lỗi khởi tạo Video.js:", e);
+      // Lỗi đến từ thư viện bên ngoài (Video.js) ngay lúc khởi tạo, chỉ cần hiện ra 1 lần
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoadError("Lỗi khởi tạo trình phát video: " + e.message);
     }
 
     return () => {
       if (player && !player.isDisposed()) {
         try {
-          saveProgress(player.currentTime(), player.duration());
+          latest.current.saveProgress(player.currentTime(), player.duration());
           player.dispose();
           playerRef.current = null;
         } catch (e) {
@@ -293,7 +297,6 @@ export function VideoPlayer({
     const player = playerRef.current;
     if (player && !player.isDisposed() && src) {
       lastSaveTimeRef.current = 0;
-      setLoadError(null);
       const type = getVideoType(src);
       player.pause();
       player.src({ src, type });
@@ -302,6 +305,7 @@ export function VideoPlayer({
       }
       player.load();
 
+      const initialTime = latest.current.initialTime;
       if (initialTime && initialTime > 5) {
         player.one("loadedmetadata", () => {
           player.currentTime(initialTime);

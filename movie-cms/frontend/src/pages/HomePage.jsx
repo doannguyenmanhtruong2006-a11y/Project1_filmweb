@@ -44,7 +44,15 @@ function HomePage() {
     const [currentPage, setCurrentPage] = useState(1);
 
     // Lịch sử xem (Continue Watching) từ localStorage
-    const [watchHistory, setWatchHistory] = useState([]);
+    const [watchHistory, setWatchHistory] = useState(() => {
+        try {
+            const raw = localStorage.getItem("filmweb_watch_history");
+            return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+            console.warn("Lỗi tải lịch sử xem:", e);
+            return [];
+        }
+    });
 
     // Bộ lọc & Tìm kiếm đa tiêu chí
     const [searchKeyword, setSearchKeyword] = useState("");
@@ -70,24 +78,6 @@ function HomePage() {
             return null;
         }
     });
-
-    // Tải lịch sử xem từ localStorage khi mount
-    const loadWatchHistory = () => {
-        try {
-            const raw = localStorage.getItem("filmweb_watch_history");
-            if (raw) {
-                setWatchHistory(JSON.parse(raw));
-            } else {
-                setWatchHistory([]);
-            }
-        } catch (e) {
-            console.warn("Lỗi tải lịch sử xem:", e);
-        }
-    };
-
-    useEffect(() => {
-        loadWatchHistory();
-    }, []);
 
     // Đóng dropdown gợi ý tìm kiếm khi click ra ngoài
     useEffect(() => {
@@ -141,11 +131,7 @@ function HomePage() {
     // Lấy danh sách bookmark của user
     const fetchBookmarks = () => {
         const token = localStorage.getItem("token");
-        if (!token) {
-            setBookmarkedList([]);
-            setBookmarkedIds(new Set());
-            return;
-        }
+        if (!token) return; // Chưa đăng nhập: danh sách đã rỗng sẵn (handleLogout cũng tự xóa)
 
         axios
             .get(`${API_BASE_URL}/bookmarks`, {
@@ -163,7 +149,7 @@ function HomePage() {
     }, [currentUser]);
 
     // Xử lý Toggle Bookmark
-    const handleToggleBookmark = async (e, movieId, movieTitle) => {
+    const handleToggleBookmark = async (e, movieId) => {
         e.preventDefault();
         e.stopPropagation();
 
@@ -221,9 +207,7 @@ function HomePage() {
     const heroMovie = featuredMovies[currentSlide] || null;
 
     // Gọi API backend lấy danh sách phim (có thể gọi lại khi bấm Thử lại)
-    const fetchMoviesList = () => {
-        setLoading(true);
-        setFetchError(null);
+    const loadMovies = () => {
         axios
             .get(`${API_BASE_URL}/movies`)
             .then((res) => {
@@ -243,8 +227,15 @@ function HomePage() {
             });
     };
 
+    // Nút "Thử lại": bật lại trạng thái đang tải rồi gọi API
+    const fetchMoviesList = () => {
+        setLoading(true);
+        setFetchError(null);
+        loadMovies();
+    };
+
     useEffect(() => {
-        fetchMoviesList();
+        loadMovies();
     }, []);
 
     // Tự động đổi banner mỗi 4 giây
@@ -311,9 +302,13 @@ function HomePage() {
         });
 
     // Reset về trang 1 khi thay đổi bất kỳ bộ lọc nào
-    useEffect(() => {
+    // (so sánh ngay trong lúc render thay vì dùng useEffect, theo khuyến nghị của React)
+    const filterKey = `${searchKeyword}|${selectedGenre}|${selectedYear}|${sortBy}`;
+    const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
+    if (prevFilterKey !== filterKey) {
+        setPrevFilterKey(filterKey);
         setCurrentPage(1);
-    }, [searchKeyword, selectedGenre, selectedYear, sortBy]);
+    }
 
     // Cấu hình phân trang: 20 phim / 1 trang
     const moviesPerPage = 20;

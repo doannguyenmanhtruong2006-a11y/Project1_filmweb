@@ -1,16 +1,24 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 import { X, Shield, User, Lock, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { API_BASE_URL } from "../config/api";
 
 /**
  * Modal Hồ sơ Cá nhân & Đổi mật khẩu dành cho người dùng đăng nhập
+ *
+ * Mỗi lần mở modal, phần nội dung được tạo mới hoàn toàn nên mọi ô nhập và
+ * thông báo tự động trở về trạng thái ban đầu (không cần reset bằng useEffect).
  */
-export function ProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
+export function ProfileModal({ isOpen, ...props }) {
+  if (!isOpen) return null;
+  return <ProfileModalContent {...props} />;
+}
+
+function ProfileModalContent({ onClose, currentUser, onUserUpdated }) {
   const [activeTab, setActiveTab] = useState("profile"); // "profile" | "password"
 
   // State cho Tab Hồ sơ
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(currentUser?.username || "");
   const [userProfile, setUserProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileSuccess, setProfileSuccess] = useState("");
@@ -25,37 +33,22 @@ export function ProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
   const [passwordSuccess, setPasswordSuccess] = useState("");
   const [passwordError, setPasswordError] = useState("");
 
-  // Reset và fetch thông tin mới nhất mỗi khi mở modal
+  // Lấy thông tin chi tiết mới nhất qua GET /users/me mỗi khi mở modal
   useEffect(() => {
-    if (isOpen) {
-      setUsername(currentUser?.username || "");
-      setProfileSuccess("");
-      setProfileError("");
-      setPasswordSuccess("");
-      setPasswordError("");
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-
-      // Lấy thông tin chi tiết qua GET /users/me
-      const token = localStorage.getItem("token");
-      if (token) {
-        axios
-          .get(`${API_BASE_URL}/users/me`, {
-            headers: { Authorization: token },
-          })
-          .then((res) => {
-            setUserProfile(res.data);
-            if (res.data.username) setUsername(res.data.username);
-          })
-          .catch((err) => {
-            console.warn("Không lấy được dữ liệu profile chi tiết:", err);
-          });
-      }
-    }
-  }, [isOpen, currentUser]);
-
-  if (!isOpen) return null;
+    const token = localStorage.getItem("token");
+    if (!token) return;
+    axios
+      .get(`${API_BASE_URL}/users/me`, {
+        headers: { Authorization: token },
+      })
+      .then((res) => {
+        setUserProfile(res.data);
+        if (res.data.username) setUsername(res.data.username);
+      })
+      .catch((err) => {
+        console.warn("Không lấy được dữ liệu profile chi tiết:", err);
+      });
+  }, []);
 
   // Xử lý Cập nhật Tên hiển thị (Profile)
   const handleUpdateProfile = async (e) => {
@@ -112,8 +105,8 @@ export function ProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
       return;
     }
 
-    if (newPassword.length < 3) {
-      setPasswordError("Mật khẩu mới phải có ít nhất 3 ký tự!");
+    if (newPassword.length < 6) {
+      setPasswordError("Mật khẩu mới phải có ít nhất 6 ký tự!");
       return;
     }
 

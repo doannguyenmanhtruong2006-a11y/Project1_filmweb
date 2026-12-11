@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import {
@@ -18,7 +18,8 @@ import {
   ExternalLink,
   Tv,
 } from "lucide-react";
-import VideoPlayer, { getYouTubeId } from "../components/VideoPlayer";
+import VideoPlayer from "../components/VideoPlayer";
+import { getYouTubeId } from "../utils/video";
 import ProfileModal from "../components/ProfileModal";
 import { API_BASE_URL } from "../config/api";
 
@@ -108,7 +109,7 @@ function MovieDetail() {
   };
 
   // Lấy danh sách bình luận & đánh giá từ API
-  const fetchReviews = () => {
+  const fetchReviews = useCallback(() => {
     axios
       .get(`${API_BASE_URL}/movies/${id}/reviews`)
       .then((res) => {
@@ -117,12 +118,20 @@ function MovieDetail() {
         setTotalReviews(res.data.total_reviews || 0);
       })
       .catch((err) => console.warn("Lỗi tải đánh giá:", err));
-  };
+  }, [id]);
+
+  // Khi chuyển sang phim khác (id đổi), bật lại trạng thái đang tải ngay trong lúc render
+  // (theo khuyến nghị của React, thay vì gọi setState trong useEffect)
+  const [loadingId, setLoadingId] = useState(id);
+  if (loadingId !== id) {
+    setLoadingId(id);
+    setLoading(true);
+    setError(null);
+  }
 
   // Gọi API: chi tiết phim + danh sách tập + kiểm tra bookmark
   useEffect(() => {
-    setLoading(true);
-    setError(null);
+    let cancelled = false; // Bỏ qua kết quả cũ nếu người dùng đã chuyển sang phim khác
     window.scrollTo(0, 0); // Cuộn về đầu trang
     fetchReviews();
 
@@ -154,6 +163,7 @@ function MovieDetail() {
       axios.get(`${API_BASE_URL}/movies`).catch(() => ({ data: [] })),
     ])
       .then(([movieRes, episodesRes, bookmarkRes, allMoviesRes]) => {
+        if (cancelled) return;
         const currentMovie = movieRes.data;
         setMovie(currentMovie);
         const epData = episodesRes.data || [];
@@ -195,11 +205,16 @@ function MovieDetail() {
         setLoading(false);
       })
       .catch((err) => {
+        if (cancelled) return;
         console.error("Lỗi khi lấy dữ liệu:", err);
         setError("Không tìm thấy phim hoặc lỗi kết nối server.");
         setLoading(false);
       });
-  }, [id]); // Chạy lại khi id thay đổi
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, fetchReviews]); // Chạy lại khi id thay đổi
 
   // Xử lý Lưu / Bỏ lưu Bookmark
   const handleToggleBookmark = async () => {

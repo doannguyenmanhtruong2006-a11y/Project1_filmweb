@@ -1,12 +1,22 @@
-import React, { Component } from 'react';
+import { Component, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import HomePage from './pages/HomePage';
-import MovieDetail from './pages/MovieDetail';
-import AdminPage from './pages/AdminPage';
-import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProtectedRoute from './components/ProtectedRoute';
 
+// Tải theo nhu cầu (code-splitting): người xem ở trang chủ không phải tải
+// code trang Admin và trình phát Video.js ngay từ đầu
+const MovieDetail = lazy(() => import('./pages/MovieDetail'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+
+function PageLoader() {
+  return (
+    <div className="min-h-screen bg-[#141414] flex items-center justify-center">
+      <div className="w-10 h-10 border-4 border-red-600 border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
 class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
@@ -56,6 +66,7 @@ function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
+        <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Trang chủ */}
           <Route path="/" element={<HomePage />} />
@@ -79,9 +90,10 @@ function App() {
           {/* Trang 404 khi nhập sai URL */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
       </BrowserRouter>
     </ErrorBoundary>
   );
 }
 
-export default App;
+export default App;

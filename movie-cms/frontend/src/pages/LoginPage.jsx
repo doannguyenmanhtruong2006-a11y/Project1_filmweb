@@ -22,7 +22,12 @@ function LoginPage() {
 
   // Trạng thái xử lý API
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  // Nếu bị chuyển về đây do phiên đăng nhập hết hạn (?expired=1) thì hiện thông báo
+  const [errorMessage, setErrorMessage] = useState(() =>
+    new URLSearchParams(window.location.search).get("expired")
+      ? "Phiên đăng nhập đã hết hạn hoặc tài khoản đã bị khóa. Vui lòng đăng nhập lại!"
+      : ""
+  );
   const [successMessage, setSuccessMessage] = useState("");
 
   // Cập nhật giá trị input
@@ -68,7 +73,7 @@ function LoginPage() {
 
       try {
         setLoading(true);
-        const res = await axios.post(`${API_BASE_URL}/register`, {
+        await axios.post(`${API_BASE_URL}/register`, {
           username: formData.username,
           email: formData.email,
           password: formData.password,

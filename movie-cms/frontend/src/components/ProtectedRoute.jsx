@@ -46,23 +46,29 @@ function ProtectedRoute({ children, requiredRole = "ADMIN" }) {
     return <Navigate to="/login" replace />;
   }
 
+  let user;
   try {
-    const user = JSON.parse(savedUser);
-
-    // 2. Có đăng nhập nhưng sai Quyền (ví dụ tài khoản USER cố vào trang ADMIN)
-    if (requiredRole && user.role !== requiredRole) {
-      alert("⚠️ Bạn không có quyền truy cập trang quản trị! Vui lòng đăng nhập tài khoản ADMIN.");
-      return <Navigate to="/" replace />;
-    }
-
-    // 3. Hợp lệ hoàn toàn: Mở cổng cho vào trang đích
-    return children;
+    user = JSON.parse(savedUser);
   } catch {
-    // Trường hợp dữ liệu user bị hỏng
+    user = null;
+  }
+
+  // Trường hợp dữ liệu user bị hỏng
+  if (!user) {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     return <Navigate to="/login" replace />;
   }
+
+  // 2. Có đăng nhập nhưng sai Quyền (ví dụ tài khoản USER cố vào trang ADMIN)
+  // (Đây chỉ là chặn giao diện; quyền thật sự vẫn do Backend kiểm tra ở mọi API)
+  if (requiredRole && user.role !== requiredRole) {
+    alert("⚠️ Bạn không có quyền truy cập trang quản trị! Vui lòng đăng nhập tài khoản ADMIN.");
+    return <Navigate to="/" replace />;
+  }
+
+  // 3. Hợp lệ hoàn toàn: Mở cổng cho vào trang đích
+  return children;
 }
 
 export default ProtectedRoute;

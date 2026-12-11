@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import {
@@ -36,7 +36,7 @@ function AdminPage() {
   const [error, setError] = useState(null);
 
   // Thông tin Admin đăng nhập
-  const [currentUser, setCurrentUser] = useState(() => {
+  const [currentUser] = useState(() => {
     try {
       const saved = localStorage.getItem("user");
       return saved ? JSON.parse(saved) : null;
@@ -213,7 +213,7 @@ function AdminPage() {
         errMsg.includes("Phiên đăng nhập")
       ) {
         errMsg =
-          "⚠️ Phiên đăng nhập Admin đã hết hạn. Vui lòng Đăng xuất ở góc phải và Đăng nhập lại (truong@gmail.com / 123456) để tiếp tục!";
+          "⚠️ Phiên đăng nhập Admin đã hết hạn. Vui lòng đăng nhập lại để tiếp tục!";
       }
       setModalError(errMsg);
     }

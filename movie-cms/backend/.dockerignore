@@ -1,0 +1,12 @@
+# Không đưa vào image Docker
+node_modules
+.env
+# Video / ảnh tải lên (rất nặng) - được gắn vào container qua volume trong docker-compose.yml
+public
+generated
+.agents
+.claude
+.cursor
+.devin
+Dockerfile
+.dockerignore

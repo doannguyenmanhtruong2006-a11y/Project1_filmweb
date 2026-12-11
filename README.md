@@ -23,6 +23,7 @@
 | **Backend** | Node.js + Express + Multer | RESTful APIs, middleware JWT, tải lên & phục vụ trực tiếp Video (tối đa 2GB) và Poster |
 | **Bảo mật & Auth**| JWT + Bcrypt | Mã hóa mật khẩu 60 ký tự, phân quyền `ADMIN` / `USER` kiểm tra lại trong Database ở mỗi request, tự đăng xuất khi phiên hết hạn |
 | **Database & ORM**| PostgreSQL + Prisma | Hệ quản trị CSDL quan hệ, truy vấn Type-safe qua Prisma Client |
+| **Triển khai** | Docker Compose | 1 lệnh dựng PostgreSQL + Backend + Frontend (Nginx), tự nạp dữ liệu mẫu |
 | **Lưu trữ cục bộ** | LocalStorage API | Lưu tiến trình xem dở (Continue Watching) không tốn tài nguyên DB |
 
 ---
@@ -62,6 +63,8 @@ Toàn bộ tài liệu phân tích thiết kế và đặc tả kỹ thuật đ�
 
 ```text
 Project1_filmweb/
+├── docker-compose.yml             # Chạy toàn bộ hệ thống bằng Docker (db + backend + frontend)
+├── docker/db/init.sql             # Dữ liệu khởi tạo cho PostgreSQL trong Docker
 ├── docs/                          # Tài liệu thiết kế, đặc tả API, Postman collection
 └── movie-cms/
     ├── backend/                   # Node.js + Express REST API
@@ -91,6 +94,32 @@ Project1_filmweb/
 ---
 
 ##  6. HƯỚNG DẪN CÀI ĐẶT & KHỞI CHẠY (LOCAL SETUP)
+
+### Cách 1 (khuyến nghị): Chạy toàn bộ bằng Docker — không cần cài PostgreSQL
+
+Chỉ cần cài [Docker Desktop](https://www.docker.com/products/docker-desktop/). Tại thư mục gốc dự án:
+
+```bash
+# Lần đầu: tạo file cấu hình (sau đó mở .env, đổi JWT_SECRET thành chuỗi ngẫu nhiên)
+copy .env.example .env        # Windows PowerShell  (macOS/Linux: cp .env.example .env)
+
+# Mỗi lần chạy: dựng & khởi động Database + Backend + Frontend
+docker compose up --build
+```
+
+| Thành phần | Địa chỉ |
+| :--- | :--- |
+| Website (Frontend) | http://localhost:3000 |
+| API (Backend) | http://localhost:5000 |
+| PostgreSQL trong Docker | `localhost:5433` (user `postgres`, mật khẩu theo `POSTGRES_PASSWORD` trong `.env`) |
+
+> Nếu cổng 3000 hoặc 5433 đã bị chương trình khác dùng, đặt `FRONTEND_PORT` / `DB_PORT` khác trong file `.env`.
+
+- Lần chạy đầu, PostgreSQL tự nạp dữ liệu mẫu từ `docker/db/init.sql` (phim, thể loại, tài khoản demo).
+- Dừng hệ thống: `Ctrl + C` hoặc `docker compose down`. Xóa cả dữ liệu database trong Docker để nạp lại từ đầu: `docker compose down -v`.
+- Video tải lên được lưu ở `movie-cms/backend/public/videos/` trên máy thật (dùng chung với container). Các file video **không** được đưa lên GitHub vì dung lượng lớn — khi clone sang máy khác, những tập phim dùng video tải lên sẽ không phát được, các tập dùng link YouTube/HLS vẫn phát bình thường.
+
+### Cách 2: Chạy thủ công (cài PostgreSQL trên máy)
 
 ### Yêu cầu tiên quyết:
 - [Node.js](https://nodejs.org/) (phiên bản `>= 18.x`)

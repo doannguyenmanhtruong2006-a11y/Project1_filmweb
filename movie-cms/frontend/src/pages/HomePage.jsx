@@ -20,6 +20,7 @@ import {
     Plus,
 } from "lucide-react";
 import ProfileModal from "../components/ProfileModal";
+import { useScrolled } from "../hooks/useScrolled";
 import { API_BASE_URL } from "../config/api";
 
 // Chuẩn hóa chuỗi tiếng Việt để tìm kiếm không phân biệt dấu và hoa/thường
@@ -67,6 +68,9 @@ function HomePage() {
     const [bookmarkedIds, setBookmarkedIds] = useState(new Set());
     const [showBookmarksModal, setShowBookmarksModal] = useState(false);
     const [showProfileModal, setShowProfileModal] = useState(false);
+
+    // Thanh menu chuyển sang nền đặc khi cuộn trang
+    const isScrolled = useScrolled();
     const [toastMessage, setToastMessage] = useState("");
 
     // Trạng thái người dùng đã đăng nhập (lấy từ localStorage)
@@ -356,7 +360,13 @@ function HomePage() {
     return (
         <div className="min-h-screen bg-[#141414] text-white">
             {/* ===== NAVBAR ===== */}
-            <nav className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-b from-black/80 to-transparent px-6 py-4 flex items-center justify-between">
+            <nav
+                className={`fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center justify-between transition-all duration-300 ${
+                    isScrolled
+                        ? "bg-[#141414]/95 backdrop-blur-md shadow-lg shadow-black/40"
+                        : "bg-gradient-to-b from-black/80 to-transparent"
+                }`}
+            >
                 <h1 className="text-3xl font-extrabold tracking-wider text-red-600">
                     FILMWEB
                 </h1>
@@ -895,22 +905,22 @@ function HomePage() {
                                         </div>
                                     </div>
 
-                                    {/* Ribbon / Badge đã lưu ở góc trên bên trái */}
-                                    {bookmarkedIds.has(movie.id) && (
-                                        <div
-                                            title="Đã lưu vào danh sách yêu thích"
-                                            className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center shadow-lg shadow-red-600/50"
-                                        >
-                                            <Heart className="w-3.5 h-3.5 fill-current" />
-                                        </div>
-                                    )}
-
-                                    {/* Badge điểm IMDb ở góc trên bên trái (nếu chưa bookmark) hoặc bên cạnh */}
-                                    {movie.imdb_score && (
-                                        <div className="absolute top-2 left-2 z-0 bg-black/70 backdrop-blur-sm text-amber-400 text-[10px] font-bold px-1.5 py-0.5 rounded border border-amber-500/30">
-                                            ★ {movie.imdb_score}
-                                        </div>
-                                    )}
+                                    {/* Góc trên bên trái: biểu tượng "đã lưu" + điểm IMDb xếp cạnh nhau (không đè lên nhau) */}
+                                    <div className="absolute top-2 left-2 z-10 flex items-center gap-1.5">
+                                        {bookmarkedIds.has(movie.id) && (
+                                            <div
+                                                title="Đã lưu vào danh sách yêu thích"
+                                                className="w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center shadow-lg shadow-red-600/50"
+                                            >
+                                                <Heart className="w-3.5 h-3.5 fill-current" />
+                                            </div>
+                                        )}
+                                        {movie.imdb_score && (
+                                            <div className="bg-black/70 backdrop-blur-sm text-amber-400 text-[10px] font-bold px-1.5 py-0.5 rounded border border-amber-500/30">
+                                                ★ {movie.imdb_score}
+                                            </div>
+                                        )}
+                                    </div>
 
                                     {/* Badge năm - hiện mặc định, ẩn khi hover */}
                                     {movie.release_year && (

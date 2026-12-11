@@ -21,6 +21,7 @@ import {
 import VideoPlayer from "../components/VideoPlayer";
 import { getYouTubeId } from "../utils/video";
 import ProfileModal from "../components/ProfileModal";
+import { useScrolled } from "../hooks/useScrolled";
 import { API_BASE_URL } from "../config/api";
 
 const KNOWN_TRAILERS = {
@@ -49,6 +50,9 @@ function MovieDetail() {
   const [initialSeekTime, setInitialSeekTime] = useState(0);
   const [isCinemaMode, setIsCinemaMode] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
+
+  // Thanh menu chuyển sang nền đặc khi cuộn trang
+  const isScrolled = useScrolled();
 
   // Quản lý Bookmark (Phim yêu thích)
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -373,7 +377,13 @@ function MovieDetail() {
   return (
     <div className="min-h-screen bg-[#141414] text-white">
       {/* ===== NAVBAR ===== */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-b from-black/90 to-transparent px-6 py-4 flex items-center justify-between">
+      <nav
+        className={`fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center justify-between transition-all duration-300 ${
+          isScrolled
+            ? "bg-[#141414]/95 backdrop-blur-md shadow-lg shadow-black/40"
+            : "bg-gradient-to-b from-black/90 to-transparent"
+        }`}
+      >
         <div className="flex items-center gap-4">
           <Link
             to="/"

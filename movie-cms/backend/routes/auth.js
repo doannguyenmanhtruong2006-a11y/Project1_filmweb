@@ -82,7 +82,7 @@ router.post("/login", async (req, res) => {
     const token = jwt.sign(
       { userId: user.id, role: user.role },
       JWT_SECRET,
-      { expiresIn: "7d" }, // Tăng thời hạn Token lên 7 ngày để thoải mái làm đồ án / test
+      { expiresIn: "7d" }, // Tăng thời hạn Token lên 7 ngày 
     );
     res.json({
       message: "Đăng nhập thành công",

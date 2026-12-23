@@ -210,6 +210,8 @@ npm run dev
 | **Quản trị viên (ADMIN)** | `truong@gmail.com` | `123456` | Trải nghiệm toàn bộ Dashboard, Quản lý phim, Quản lý user, Thùng rác |
 | **Người dùng (USER)** | `sinhvien@gmail.com`| `123456` | Trải nghiệm Xem phim, Bookmark, Đánh giá nhận xét, Đổi mật khẩu |
 
+> Trang đăng nhập có nút **"Điền nhanh"** cho các tài khoản trên. Hộp **Demo Admin** chỉ hiện khi chạy trên máy (`npm run dev`, hoặc Docker với `VITE_SHOW_ADMIN_DEMO=true`, mặc định đã bật). Bản trực tuyến trên Vercel chỉ hiện hộp **Demo User**, và tài khoản quản trị ở bản trực tuyến dùng mật khẩu riêng, không công khai.
+
 ---
 
 ##  8. LỘ TRÌNH ĐỒ ÁN 8 TUẦN (WORKFLOW IT3150 HUST)

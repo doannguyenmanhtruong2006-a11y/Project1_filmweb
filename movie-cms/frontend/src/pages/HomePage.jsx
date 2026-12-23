@@ -1009,7 +1009,7 @@ function HomePage() {
                     <div>
                         <p className="text-zinc-300 font-semibold">© 2026 FILMWEB</p>
                         <p className="text-xs text-zinc-500 mt-1">
-                            Đồ án 1 (IT3150) — Đại học Bách Khoa Hà Nội (HUST)
+                            Project 1 (IT3150) — Đại học Bách Khoa Hà Nội (HUST)
                         </p>
                     </div>
                     <div className="flex flex-wrap gap-6 text-xs sm:text-sm">
@@ -1032,10 +1032,10 @@ function HomePage() {
                             Thể loại &amp; Bộ lọc
                         </button>
                         <a
-                            href="mailto:truong@gmail.com"
+                            href="mailto:doannguyenmanhtruong2006@gmail.com"
                             className="hover:text-gray-200 transition-colors"
                         >
-                            Liên hệ (truong@gmail.com)
+                            Liên hệ (doannguyenmanhtruong2006@gmail.com)
                         </a>
                     </div>
                 </div>

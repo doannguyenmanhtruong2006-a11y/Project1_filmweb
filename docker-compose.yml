@@ -54,6 +54,7 @@ services:
       args:
         # Địa chỉ Backend mà TRÌNH DUYỆT gọi tới (được ghi vào bản build)
         VITE_API_URL: ${VITE_API_URL:-http://localhost:5000}
+        VITE_SHOW_ADMIN_DEMO: ${VITE_SHOW_ADMIN_DEMO:-true}
     restart: unless-stopped
     ports:
       # Cổng mở website trên máy thật (mặc định 3000; trùng với dự án khác thì đổi FRONTEND_PORT trong .env)

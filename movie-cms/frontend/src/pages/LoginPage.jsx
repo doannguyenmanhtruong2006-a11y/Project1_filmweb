@@ -3,6 +3,19 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { API_BASE_URL } from "../config/api";
 
+// Tài khoản demo hiện dưới form đăng nhập để thử nhanh.
+// Hộp ADMIN chỉ hiện khi chạy trên máy (npm run dev, hoặc Docker với VITE_SHOW_ADMIN_DEMO=true);
+// bản deploy công khai (Vercel) không bật biến này nên không lộ tài khoản quản trị.
+const SHOW_ADMIN_DEMO =
+  import.meta.env.DEV || import.meta.env.VITE_SHOW_ADMIN_DEMO === "true";
+
+const DEMO_ACCOUNTS = [
+  { label: "Demo User", email: "sinhvien@gmail.com", password: "123456", admin: false },
+  ...(SHOW_ADMIN_DEMO
+    ? [{ label: "Demo Admin", email: "truong@gmail.com", password: "123456", admin: true }]
+    : []),
+];
+
 function LoginPage() {
   const navigate = useNavigate();
 
@@ -40,15 +53,15 @@ function LoginPage() {
     if (errorMessage) setErrorMessage("");
   };
 
-  // Nút điền nhanh tài khoản Admin để test
-  const handleQuickFillAdmin = () => {
+  // Nút điền nhanh một tài khoản demo
+  const handleQuickFill = (account) => {
     setIsLogin(true);
     setErrorMessage("");
     setSuccessMessage("");
     setFormData({
       username: "",
-      email: "truong@gmail.com",
-      password: "123456",
+      email: account.email,
+      password: account.password,
       confirmPassword: "",
     });
   };
@@ -398,27 +411,40 @@ function LoginPage() {
             </button>
           </form>
 
-          {/* Hộp gợi ý Demo tài khoản ADMIN */}
-          <div className="mt-8 pt-6 border-t border-zinc-800/80">
-            <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-3.5 flex items-center justify-between">
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded">
-                    Demo Admin
-                  </span>
-                  <span className="text-xs font-bold text-white">truong@gmail.com</span>
-                </div>
-                <p className="text-[11px] text-zinc-400 mt-0.5">Mật khẩu: <span className="text-zinc-200 font-mono">123456</span></p>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleQuickFillAdmin}
-                className="text-xs font-bold text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 px-3 py-1.5 rounded-xl border border-red-500/20 transition-colors"
+          {/* Hộp gợi ý tài khoản demo (hộp Admin chỉ hiện khi chạy trên máy) */}
+          <div className="mt-8 pt-6 border-t border-zinc-800/80 space-y-2.5">
+            {DEMO_ACCOUNTS.map((account) => (
+              <div
+                key={account.email}
+                className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-3.5 flex items-center justify-between"
               >
-                Điền nhanh
-              </button>
-            </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border ${
+                        account.admin
+                          ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
+                          : "bg-sky-500/10 text-sky-400 border-sky-500/30"
+                      }`}
+                    >
+                      {account.label}
+                    </span>
+                    <span className="text-xs font-bold text-white">{account.email}</span>
+                  </div>
+                  <p className="text-[11px] text-zinc-400 mt-0.5">
+                    Mật khẩu: <span className="text-zinc-200 font-mono">{account.password}</span>
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleQuickFill(account)}
+                  className="text-xs font-bold text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 px-3 py-1.5 rounded-xl border border-red-500/20 transition-colors"
+                >
+                  Điền nhanh
+                </button>
+              </div>
+            ))}
           </div>
         </div>
       </main>

@@ -14,7 +14,13 @@ const app = express();
 app.set("trust proxy", 1); // Hỗ trợ nhận diện HTTPS sau reverse proxy khi deploy (Render/Railway)
 
 // Cấu hình Middleware cơ bản
-app.use(cors());
+// CORS: chạy trên máy thì cho phép mọi nguồn. Khi deploy, đặt biến CORS_ORIGIN bằng địa chỉ
+// giao diện (ví dụ https://filmweb.vercel.app; nhiều địa chỉ cách nhau bởi dấu phẩy)
+const allowedOrigins = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+app.use(cors(allowedOrigins.length > 0 ? { origin: allowedOrigins } : undefined));
 app.use(express.json()); // Cho phép server đọc dữ liệu JSON
 
 // Cấu hình Static Directory cho Video và File tải lên

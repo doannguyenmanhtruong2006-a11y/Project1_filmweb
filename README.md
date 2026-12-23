@@ -4,6 +4,7 @@
 > **Trường:** Đại học Bách Khoa Hà Nội (HUST)  
 > **Tiến độ:** Tuần 8/8 (Hoàn thiện Core Features, Gia cố bảo mật, Tái cấu trúc mã nguồn & Tài liệu kỹ thuật)  
 > **Công nghệ chính:** React 19, Vite, Tailwind CSS, Lucide Icons, Video.js, Node.js (Express + Multer), Prisma ORM, PostgreSQL
+> **Bản chạy trực tuyến:** https://project1-filmweb.vercel.app (máy chủ miễn phí, lần mở đầu có thể chờ khoảng 1 phút)
 
 ---
 
@@ -24,6 +25,7 @@
 | **Bảo mật & Auth**| JWT + Bcrypt | Mã hóa mật khẩu 60 ký tự, phân quyền `ADMIN` / `USER` kiểm tra lại trong Database ở mỗi request, tự đăng xuất khi phiên hết hạn |
 | **Database & ORM**| PostgreSQL + Prisma | Hệ quản trị CSDL quan hệ, truy vấn Type-safe qua Prisma Client |
 | **Triển khai** | Docker Compose | 1 lệnh dựng PostgreSQL + Backend + Frontend (Nginx), tự nạp dữ liệu mẫu |
+| **Deploy trực tuyến** | Vercel + Render + Neon | Giao diện trên Vercel, API trên Render (Docker), PostgreSQL trên Neon; tự deploy lại khi push lên `master` |
 | **Lưu trữ cục bộ** | LocalStorage API | Lưu tiến trình xem dở (Continue Watching) không tốn tài nguyên DB |
 
 ---
@@ -172,6 +174,32 @@ cp .env.example .env
 npm run dev
 # Frontend sẽ chạy tại: http://localhost:5173
 ```
+
+### Cách 3: Deploy trực tuyến (Vercel + Render + Neon, miễn phí)
+
+| Thành phần | Dịch vụ | Địa chỉ |
+| :--- | :--- | :--- |
+| Giao diện (React) | Vercel | https://project1-filmweb.vercel.app |
+| Máy chủ API (Express) | Render, gói Free, chạy bằng `movie-cms/backend/Dockerfile` | https://project1-filmweb.onrender.com |
+| Cơ sở dữ liệu | Neon PostgreSQL, vùng Singapore | (chuỗi kết nối giữ bí mật) |
+
+**Các bước:**
+
+1. **Neon:** tạo project, bấm *Connect*, tắt *Connection pooling* rồi copy chuỗi kết nối. Nạp dữ liệu mẫu một lần từ thư mục gốc dự án:
+   ```bash
+   # PowerShell
+   docker run --rm -v "${PWD}\docker\db:/data" postgres:18-alpine psql "<DATABASE_URL>" -v ON_ERROR_STOP=1 -f /data/init.sql
+   # Git Bash
+   MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)/docker/db:/data" postgres:18-alpine psql "<DATABASE_URL>" -v ON_ERROR_STOP=1 -f /data/init.sql
+   ```
+2. **Render:** *New → Web Service* từ repo, Root Directory `movie-cms/backend`, Region Singapore, gói Free. Biến môi trường: `DATABASE_URL` (chuỗi Neon), `JWT_SECRET` (chuỗi ngẫu nhiên mới), `CORS_ORIGIN` (địa chỉ Vercel).
+3. **Vercel:** *Add New → Project* từ repo, Root Directory `movie-cms/frontend`, Framework Vite. Biến môi trường `VITE_API_URL` = địa chỉ Render (phải đặt trước khi build). File `movie-cms/frontend/vercel.json` đưa mọi đường dẫn về `index.html` để mở thẳng `/movie/:id` không bị 404.
+4. Mỗi lần push lên nhánh `master`, Render và Vercel tự deploy lại.
+
+**Giới hạn của gói miễn phí:**
+
+- Render ngủ sau 15 phút không có truy cập; lần mở đầu tiên phải chờ khoảng 1 phút.
+- Ổ đĩa của Render không lưu lâu dài: video và ảnh tải lên ở bản online sẽ mất khi máy chủ khởi động lại hoặc ngủ. Bản online nên dùng link video công khai (YouTube, MP4, HLS); muốn thử tải video lớn thì chạy bằng Docker trên máy (Cách 1).
 
 ---
 
